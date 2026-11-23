@@ -1,0 +1,4100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>クリエイト・ロジカ | CREATE LOGICA</title>
+<style>
+  :root {
+    --bg-dark: #0b0f19;
+    --bg-panel: #131a2a;
+    --bg-card: #1b2438;
+    --border: rgba(255, 255, 255, 0.1);
+    --accent-cyan: #00e5ff;
+    --accent-purple: #8b5cf6;
+    --accent-pink: #ec4899;
+    --accent-gold: #fbbf24;
+    --accent-green: #10b981;
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+  }
+
+  /* ===== アプリ全体レイアウト ===== */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+  }
+
+  /* ===== ヘッダー ===== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: rgba(15, 21, 35, 0.95);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+  }
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.03em;
+    background: linear-gradient(90deg, #fff, var(--accent-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.25);
+    border: 1px solid rgba(139, 92, 246, 0.5);
+    color: #c4b5fd;
+    white-space: nowrap;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(139, 92, 246, 0.25));
+    color: #fff;
+    border: 1px solid rgba(0, 229, 255, 0.4);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-pill {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.15s, border-color 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-pill:hover {
+    border-color: var(--accent-cyan);
+  }
+
+  .btn-pill:active {
+    transform: scale(0.96);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    box-shadow: 0 0 6px var(--accent-gold);
+  }
+
+  .status-dot.connected {
+    background: var(--accent-green);
+    box-shadow: 0 0 6px var(--accent-green);
+  }
+
+  /* ===== メイン領域 ===== */
+  .main-area {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .view-section {
+    display: none;
+    height: 100%;
+    width: 100%;
+  }
+
+  .view-section.active {
+    display: flex;
+  }
+
+  /* ===== つくるスタジオ（2カラム） ===== */
+  .studio-layout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 左：AIチャットペイン */
+  .chat-pane {
+    width: 44%;
+    min-width: 340px;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    height: 100%;
+  }
+
+  .ai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .ai-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .locker-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    border: 1.5px solid var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
+    overflow: hidden;
+  }
+
+  .msg-ai-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    border: 1.5px solid rgba(0, 229, 255, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 229, 255, 0.2);
+    align-self: flex-start;
+    overflow: hidden;
+  }
+
+  .ai-name {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-mode-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(251, 191, 36, 0.18);
+    color: var(--accent-gold);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+  }
+
+  .ai-mode-tag.live {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  .ai-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+
+  .msg-row {
+    display: flex;
+    gap: 8px;
+    max-width: 92%;
+    animation: fadeUp 0.22s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-row.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .msg-bubble {
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  .msg-row.ai .msg-bubble {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+  }
+
+  .msg-row.user .msg-bubble {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    border-top-right-radius: 4px;
+  }
+
+  .msg-jump-btn {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-cyan), #3b82f6);
+    color: #090d16;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  /* クイックボタン（魔法の選択肢） */
+  .quick-chips-wrap {
+    padding: 8px 12px 4px;
+    border-top: 1px solid var(--border);
+    background: rgba(11, 15, 25, 0.5);
+    flex-shrink: 0;
+  }
+
+  .quick-label {
+    font-size: 10.5px;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+
+  .quick-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .quick-chips::-webkit-scrollbar { display: none; }
+
+  .chip-btn {
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    background: rgba(0, 229, 255, 0.08);
+    color: #e0f2fe;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .chip-btn:hover {
+    background: rgba(0, 229, 255, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .chip-btn.mod {
+    border-color: rgba(236, 72, 153, 0.35);
+    background: rgba(236, 72, 153, 0.1);
+    color: #fce7f3;
+  }
+
+  /* 入力フォーム */
+  .chat-input-area {
+    padding: 10px 12px;
+    background: var(--bg-panel);
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 14px;
+    padding: 10px 12px;
+    resize: none;
+    min-height: 42px;
+    max-height: 110px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .chat-input:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  .send-btn {
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .send-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .send-btn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  /* 右：リアルタイムプレビューペイン */
+  .preview-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #060911;
+    height: 100%;
+    min-width: 0;
+  }
+
+  .preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: rgba(19, 26, 42, 0.8);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .preview-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .preview-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preview-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-action {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-action.publish {
+    background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+    border: none;
+  }
+
+  .preview-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow: hidden;
+  }
+
+  .game-frame-wrap {
+    width: 100%;
+    height: 100%;
+    max-width: 720px;
+    background: #000;
+    border-radius: 16px;
+    border: 2px solid rgba(0, 229, 255, 0.25);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .game-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #0f172a;
+  }
+
+  .empty-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: radial-gradient(circle at center, #172036 0%, #090d16 100%);
+  }
+
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* ===== 広場・ランキング・DM（プロトタイプ用デモビュー） ===== */
+  .scroll-view {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .arcade-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .game-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.18s, border-color 0.18s;
+  }
+
+  .game-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-cyan);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .card-emoji {
+    font-size: 32px;
+    background: rgba(255, 255, 255, 0.06);
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .official-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #000;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .card-author {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .like-btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+  }
+
+  .like-btn.liked {
+    background: rgba(244, 63, 94, 0.22);
+    border-color: #fb7185;
+    color: #fda4af;
+  }
+
+  .play-count-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.32);
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .card-stats-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .play-card-btn {
+    border: none;
+    background: linear-gradient(135deg, var(--accent-cyan), #3b82f6);
+    color: #090d16;
+    font-weight: 800;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .dm-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  /* ===== モーダル ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 460px;
+    background: var(--bg-panel);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .modal-desc {
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #cbd5e1;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .form-input:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  .guide-box {
+    background: rgba(0, 229, 255, 0.06);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .btn-primary {
+    border: none;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    color: #fff;
+    font-weight: 800;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .btn-secondary {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-sub);
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  /* ===== 安心設計バッジ＆動くステップ図解 ===== */
+  .trust-badge {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #a7f3d0;
+    margin-bottom: 14px;
+  }
+
+  .anim-guide-box {
+    background: #0b101d;
+    border: 1.5px solid rgba(0, 229, 255, 0.38);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .anim-guide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    margin-bottom: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .anim-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .anim-play-toggle {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .anim-open-link {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #090d16;
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 5px 11px;
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+  }
+
+  .anim-steps-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .anim-step-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .anim-step-pill.active {
+    background: rgba(0, 229, 255, 0.2);
+    border-color: var(--accent-cyan);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+  }
+
+  .anim-stage-screen {
+    position: relative;
+    height: 196px;
+    background: #0f172a;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mock-browser-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #020617;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 10.5px;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+
+  .mock-dots {
+    display: flex;
+    gap: 4px;
+  }
+  .mock-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #475569;
+  }
+
+  .anim-scene {
+    display: none;
+    position: relative;
+    flex: 1;
+    padding: 12px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    animation: fadeUp 0.28s ease;
+  }
+
+  .anim-scene.active {
+    display: flex;
+  }
+
+  /* 擬似AI Studio画面パーツ */
+  .ais-card {
+    width: 100%;
+    max-width: 360px;
+    background: #182032;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ais-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ais-logo {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #e2e8f0;
+  }
+
+  .ais-blue-btn {
+    background: #2563eb;
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.5);
+    animation: pulseTarget 1.3s infinite;
+  }
+
+  .ais-google-btn {
+    background: #fff;
+    color: #1e293b;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.6);
+    animation: pulseTarget 1.3s infinite;
+  }
+
+  .ais-key-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0b1120;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: monospace;
+    font-size: 11.5px;
+    color: #93c5fd;
+    gap: 8px;
+  }
+
+  .ais-copy-btn {
+    background: #0ea5e9;
+    color: #090d16;
+    font-family: sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    animation: pulseTarget 1.3s infinite;
+  }
+
+  .ais-copied-toast {
+    font-size: 11px;
+    font-weight: 800;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .mock-cursor-hand {
+    position: absolute;
+    font-size: 20px;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.8));
+    animation: cursorTap 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulseTarget {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.65); }
+    50% { transform: scale(0.97); box-shadow: 0 0 0 7px rgba(0, 229, 255, 0); }
+  }
+
+  @keyframes cursorTap {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-4px, -5px) scale(0.88); }
+  }
+
+  .mock-input-preview {
+    width: 100%;
+    background: #020617;
+    border: 1.5px solid var(--accent-cyan);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--accent-cyan);
+    text-align: left;
+  }
+
+  .anim-caption {
+    font-size: 12.5px;
+    text-align: center;
+    color: #fef08a;
+    font-weight: 800;
+    margin-top: 10px;
+    min-height: 20px;
+    line-height: 1.45;
+  }
+
+  .anim-progress {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .anim-progress-bar {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+    transition: width 0.35s ease;
+  }
+
+  .onboard-step { display: none; }
+  .onboard-step.active { display: block; }
+
+  /* ===== カジノ風・立体タイトル画面（ホーム） ===== */
+  .home-container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding-bottom: 36px;
+  }
+
+  .title-hero-box {
+    position: relative;
+    background: radial-gradient(circle at 50% 35%, rgba(0, 229, 255, 0.16) 0%, rgba(139, 92, 246, 0.2) 45%, rgba(15, 23, 42, 0.96) 100%);
+    border: 3px solid var(--accent-cyan);
+    border-radius: 26px;
+    padding: 22px 18px 18px;
+    text-align: center;
+    box-shadow: 0 8px 0 #0e7490, 0 16px 36px rgba(0, 0, 0, 0.75);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .title-hero-box::before {
+    content: "";
+    position: absolute;
+    top: -110%;
+    left: -110%;
+    width: 320%;
+    height: 320%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(0, 229, 255, 0.06) 0deg 12deg,
+      transparent 12deg 24deg
+    );
+    animation: spinSlow 36s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes spinSlow {
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes floatBounce {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .title-badge-ribbon {
+    position: relative;
+    display: inline-block;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899, #8b5cf6);
+    color: #fff;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 2px solid #fef08a;
+    box-shadow: 0 3px 0 #4c1d95;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+
+  .title-logo-main {
+    position: relative;
+    font-size: clamp(1.75rem, 6.2vw, 2.55rem);
+    font-weight: 900;
+    line-height: 1.15;
+    color: #fef08a;
+    text-shadow:
+      0 3px 0 #0e7490,
+      0 6px 0 #1e1b4b,
+      0 10px 20px rgba(0, 0, 0, 0.85);
+    letter-spacing: 0.04em;
+    animation: floatBounce 3.2s ease-in-out infinite;
+    margin-bottom: 6px;
+  }
+
+  .title-logo-sub {
+    position: relative;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    letter-spacing: 0.12em;
+    text-shadow: 0 2px 0 #082f49;
+    margin-bottom: 12px;
+  }
+
+  .title-icons-row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    font-size: 22px;
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.55));
+  }
+
+  /* 注目のゲーム紹介 ＆ 新着バナー */
+  .home-banners-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .home-banner-card {
+    background: linear-gradient(145deg, #1b253b, #111827);
+    border: 2px solid rgba(251, 191, 36, 0.55);
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 5px 0 #78350f, 0 8px 18px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    transition: transform 0.14s, border-color 0.2s;
+    text-align: left;
+  }
+
+  .home-banner-card.news {
+    border-color: rgba(236, 72, 153, 0.6);
+    box-shadow: 0 5px 0 #831843, 0 8px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .home-banner-card:active {
+    transform: translateY(3px);
+  }
+
+  .banner-tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.2);
+    color: var(--accent-gold);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+  }
+
+  .home-banner-card.news .banner-tag {
+    background: rgba(236, 72, 153, 0.22);
+    color: #f9a8d4;
+    border-color: rgba(236, 72, 153, 0.5);
+  }
+
+  .banner-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.35;
+  }
+
+  .banner-meta {
+    font-size: 11px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* 妖怪ウォッチ風 立体カプセルメニュー */
+  .yokai-menu-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .yokai-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 20px;
+    border: 3px solid #ffffff;
+    font-family: inherit;
+    font-weight: 900;
+    color: #ffffff;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.12s, filter 0.15s;
+    overflow: hidden;
+  }
+
+  .yokai-btn::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 12px;
+    right: 12px;
+    height: 36%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .yokai-btn:active {
+    transform: translateY(4px);
+  }
+
+  .yokai-btn-create {
+    background: linear-gradient(180deg, #06b6d4 0%, #2563eb 100%);
+    box-shadow: 0 6px 0 #1e3a8a, 0 10px 22px rgba(0, 0, 0, 0.5);
+  }
+
+  .yokai-btn-play {
+    background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+    box-shadow: 0 6px 0 #064e3b, 0 10px 22px rgba(0, 0, 0, 0.5);
+  }
+
+  .yokai-btn-ranking {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    box-shadow: 0 6px 0 #78350f, 0 10px 22px rgba(0, 0, 0, 0.5);
+  }
+
+  .yokai-btn-dm {
+    background: linear-gradient(180deg, #ec4899 0%, #7c3aed 100%);
+    box-shadow: 0 6px 0 #4c1d95, 0 10px 22px rgba(0, 0, 0, 0.5);
+  }
+
+  .yokai-btn-settings {
+    background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+    box-shadow: 0 6px 0 #0f172a, 0 10px 22px rgba(0, 0, 0, 0.5);
+  }
+
+  .yokai-btn-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  .yokai-btn-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  .yokai-btn-text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .yokai-btn-title {
+    font-size: 18px;
+    line-height: 1.2;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .yokai-btn-desc {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.35;
+  }
+
+  .yokai-btn-arrow {
+    font-size: 16px;
+    z-index: 1;
+    flex-shrink: 0;
+    margin-left: 8px;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  .menu-pill-badge {
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-shadow: none;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    border: 1.5px solid #fff;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+
+  .menu-pill-badge.gold {
+    background: #fef08a;
+    color: #713f12;
+  }
+
+  /* サブ画面共通ヘッダー */
+  .sub-nav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .back-home-btn {
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    background: var(--bg-card);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #0f172a;
+    white-space: nowrap;
+  }
+
+  .back-home-btn:active {
+    transform: translateY(2px);
+  }
+
+  /* ランキング画面 */
+  .ranking-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .ranking-tab-btn {
+    padding: 11px 10px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .ranking-tab-btn.active {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+    color: #fff;
+    border-color: #fef08a;
+    box-shadow: 0 4px 0 #78350f;
+  }
+
+  .ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rank-row-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rank-row-card.rank-1 {
+    border-color: #fbbf24;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), var(--bg-card));
+    box-shadow: 0 4px 0 #78350f;
+  }
+
+  .rank-row-card.rank-2 {
+    border-color: #cbd5e1;
+    background: linear-gradient(135deg, rgba(203, 213, 225, 0.12), var(--bg-card));
+  }
+
+  .rank-row-card.rank-3 {
+    border-color: #d97706;
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.14), var(--bg-card));
+  }
+
+  .rank-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .rank-medal {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .rank-info {
+    min-width: 0;
+  }
+
+  .rank-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rank-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  .rank-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .rank-score-pill {
+    font-size: 13px;
+    font-weight: 900;
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* せってい画面（アイコンピッカー＆カード） */
+  .settings-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .settings-card-title {
+    font-size: 16px;
+    font-weight: 900;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .icon-choice-btn {
+    height: 44px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+
+  .icon-choice-btn.active {
+    border-color: var(--accent-cyan);
+    background: rgba(0, 229, 255, 0.18);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+    transform: scale(1.06);
+  }
+
+  .toast-msg {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.96);
+    border: 2px solid var(--accent-cyan);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    z-index: 200;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    animation: fadeUp 0.2s ease;
+  }
+
+  /* ===== プレイ専用モーダル（あそぶ専用・改造不可） ===== */
+  .play-modal-box {
+    width: 100%;
+    max-width: 760px;
+    height: min(88dvh, 720px);
+    background: var(--bg-panel);
+    border: 2px solid rgba(0, 229, 255, 0.35);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .play-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(15, 21, 35, 0.95);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .play-modal-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+
+  .play-modal-emoji {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .play-modal-title-wrap {
+    min-width: 0;
+  }
+
+  .play-modal-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .play-modal-author {
+    font-size: 12px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  .play-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .play-modal-stage {
+    flex: 1;
+    min-height: 0;
+    background: #060911;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .play-modal-frame-wrap {
+    width: 100%;
+    height: 100%;
+    max-width: 720px;
+    background: #000;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 229, 255, 0.22);
+    overflow: hidden;
+  }
+
+  /* ===== ジャンルフィルター・削除・修復ボタン・管理パネル ===== */
+  .btn-action.fix {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fde68a;
+  }
+
+  .arcade-filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .arcade-filter-bar::-webkit-scrollbar { display: none; }
+
+  .filter-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .filter-pill.active {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(139, 92, 246, 0.3));
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  .card-badges-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .card-genre-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+    white-space: nowrap;
+  }
+
+  .delete-card-btn {
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .admin-section {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .admin-game-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 12px;
+  }
+  .admin-game-row:last-child { border-bottom: none; }
+
+  .arcade-controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .arcade-controls-row .arcade-filter-bar {
+    margin-bottom: 0;
+    padding-bottom: 2px;
+    flex: 1 1 280px;
+  }
+
+  .sort-select {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .btn-action.new-game {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+
+  .report-btn {
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    background: rgba(251, 191, 36, 0.08);
+    color: #fde68a;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 600px) {
+    .home-banners-grid {
+      grid-template-columns: 1fr;
+    }
+    .icon-picker-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .anim-steps-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* ===== スマホ専用切替バー（768px以下） ===== */
+  .mobile-studio-switch {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .brand-badge {
+      display: none;
+    }
+
+    .topbar {
+      flex-wrap: wrap;
+      padding: 8px 10px;
+    }
+
+    .nav-tabs {
+      order: 3;
+      width: 100%;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      flex: 0 0 auto;
+      justify-content: center;
+      font-size: 11px;
+      padding: 6px 9px;
+    }
+
+    .studio-layout {
+      flex-direction: column;
+    }
+
+    .mobile-studio-switch {
+      display: flex;
+      padding: 6px 10px;
+      gap: 6px;
+      background: #0f1626;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .mobile-sub-btn {
+      flex: 1;
+      padding: 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mobile-sub-btn.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(139, 92, 246, 0.28));
+      color: #fff;
+      border-color: var(--accent-cyan);
+    }
+
+    .chat-pane,
+    .preview-pane {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      flex: 1;
+      border-right: none;
+      display: none;
+    }
+
+    .chat-pane.mobile-active,
+    .preview-pane.mobile-active {
+      display: flex;
+    }
+
+    .preview-stage {
+      padding: 6px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ===== トップバー ===== -->
+  <header class="topbar">
+    <div class="brand" id="btnBrandHome" style="cursor:pointer;" title="ホームへ戻る">
+      <div class="brand-logo">🛠️</div>
+      <div class="brand-title">CREATE LOGICA</div>
+      <span class="brand-badge">Prototype</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="メインメニュー">
+      <button class="nav-tab active" data-view="home">🏠 ホーム</button>
+      <button class="nav-tab" data-view="studio">🛠️ つくる</button>
+      <button class="nav-tab" data-view="arcade">🎮 あそぶ</button>
+      <button class="nav-tab" data-view="ranking">🏆 ランキング</button>
+      <button class="nav-tab" data-view="dm">📩 メッセージ <span id="navDmBadge" class="menu-pill-badge" style="display:none; font-size:9px; padding:1px 5px;">NEW</span></button>
+      <button class="nav-tab" data-view="settings">⚙️ せってい</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn-pill" id="btnCreatorProfile" title="プロフィール・アイコン設定">
+        <span id="headerCreatorIcon">👤</span>
+        <span id="headerCreatorName">ゲスト</span>
+      </button>
+      <button class="btn-pill" id="btnOpenSettings" title="APIキー設定へ">
+        <span class="status-dot" id="apiStatusDot"></span>
+        <span id="headerAiLabel">体験モード</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== メインエリア ===== -->
+  <main class="main-area">
+
+    <!-- 0. ホーム（タイトル画面） -->
+    <section class="view-section active" id="view-home">
+      <div class="scroll-view">
+        <div class="home-container">
+          <!-- カジノ風サンバースト・ヒーロー -->
+          <div class="title-hero-box">
+            <div class="title-badge-ribbon">✨ AIゲーム共創プラットフォーム ✨</div>
+            <h1 class="title-logo-main">クリエイト・ロジカ</h1>
+            <div class="title-logo-sub">CREATE LOGICA — 話しかけるだけでゲームが生まれる！</div>
+            <div class="title-icons-row" aria-hidden="true">
+              <span>🛠️</span><span>🤖</span><span>🎮</span><span>🏆</span><span>👑</span>
+            </div>
+          </div>
+
+          <!-- 注目のゲーム紹介＆新着バナー -->
+          <div class="home-banners-grid">
+            <button type="button" class="home-banner-card" id="homeFeaturedCard">
+              <span class="banner-tag">🔥 今週の注目ゲーム</span>
+              <div class="banner-title" id="homeFeaturedTitle">⚡ サイバージャンプ</div>
+              <div class="banner-meta">
+                <span id="homeFeaturedAuthor">🤖 ロッカー公式</span>
+                <span style="display:flex; align-items:center; gap:8px;">
+                  <span id="homeFeaturedPlays" style="color:#93c5fd; font-weight:800;">▶ 412</span>
+                  <span id="homeFeaturedLikes" style="color:#fda4af; font-weight:800;">❤️ 128</span>
+                </span>
+              </div>
+            </button>
+
+            <button type="button" class="home-banner-card news" id="homeNewsCard">
+              <span class="banner-tag">📣 新着ピックアップ</span>
+              <div class="banner-title">👑 人気ゲームは『公式フルゲーム化』スカウト対象！</div>
+              <div class="banner-meta">
+                <span>AIでアイデアを形にしよう</span>
+                <span style="color:var(--accent-cyan); font-weight:800;">詳細 ▶</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- 妖怪ウォッチ風 立体カプセルメニュー -->
+          <div class="yokai-menu-stack">
+            <button class="yokai-btn yokai-btn-create" data-go-view="studio">
+              <div class="yokai-btn-left">
+                <div class="yokai-btn-icon">🛠️</div>
+                <div class="yokai-btn-text-wrap">
+                  <div class="yokai-btn-title">つくる <span class="menu-pill-badge gold">AIスタジオ</span></div>
+                  <div class="yokai-btn-desc">相棒AI「ロッカー」とチャットしてオリジナルゲームを制作！</div>
+                </div>
+              </div>
+              <div class="yokai-btn-arrow">▶</div>
+            </button>
+
+            <button class="yokai-btn yokai-btn-play" data-go-view="arcade">
+              <div class="yokai-btn-left">
+                <div class="yokai-btn-icon">🎮</div>
+                <div class="yokai-btn-text-wrap">
+                  <div class="yokai-btn-title">あそぶ <span class="menu-pill-badge gold" id="homeArcadeCountBadge">3作品</span></div>
+                  <div class="yokai-btn-desc">みんなが投稿したゲーム広場でプレイ＆いいね！</div>
+                </div>
+              </div>
+              <div class="yokai-btn-arrow">▶</div>
+            </button>
+
+            <button class="yokai-btn yokai-btn-ranking" data-go-view="ranking">
+              <div class="yokai-btn-left">
+                <div class="yokai-btn-icon">🏆</div>
+                <div class="yokai-btn-text-wrap">
+                  <div class="yokai-btn-title">ランキング</div>
+                  <div class="yokai-btn-desc">人気ゲームTOP＆週間トップクリエイターをチェック！</div>
+                </div>
+              </div>
+              <div class="yokai-btn-arrow">▶</div>
+            </button>
+
+            <button class="yokai-btn yokai-btn-dm" data-go-view="dm">
+              <div class="yokai-btn-left">
+                <div class="yokai-btn-icon">📩</div>
+                <div class="yokai-btn-text-wrap">
+                  <div class="yokai-btn-title">メッセージ <span class="menu-pill-badge" id="homeDmBadge">NEW 1</span></div>
+                  <div class="yokai-btn-desc">公式化スカウトDM・運営からの特別通知を確認！</div>
+                </div>
+              </div>
+              <div class="yokai-btn-arrow">▶</div>
+            </button>
+
+            <button class="yokai-btn yokai-btn-settings" data-go-view="settings">
+              <div class="yokai-btn-left">
+                <div class="yokai-btn-icon">⚙️</div>
+                <div class="yokai-btn-text-wrap">
+                  <div class="yokai-btn-title">せってい</div>
+                  <div class="yokai-btn-desc">クリエイター名・アイコン変更 ＆ Gemini APIキー設定</div>
+                </div>
+              </div>
+              <div class="yokai-btn-arrow">▶</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. つくる画面（AIスタジオ） -->
+    <section class="view-section" id="view-studio">
+      <div class="studio-layout">
+        <!-- スマホ用切替バー -->
+        <div class="mobile-studio-switch">
+          <button class="mobile-sub-btn active" id="mobBtnChat">💬 ロッカーと話す</button>
+          <button class="mobile-sub-btn" id="mobBtnPreview">🎮 ゲーム画面を見る</button>
+        </div>
+
+        <!-- 左：AIチャット -->
+        <div class="chat-pane mobile-active" id="chatPane">
+          <div class="ai-header">
+            <div class="ai-profile">
+              <div class="locker-avatar" id="lockerHeaderAvatar" aria-hidden="true"></div>
+              <div>
+                <div class="ai-name">
+                  ロジカー（ロッカー）
+                  <span class="ai-mode-tag" id="aiModeTag">体験モード</span>
+                </div>
+                <div class="ai-sub">君のアイデアをその場でゲームにするよ！</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <!-- 初期メッセージはJSで挿入 -->
+          </div>
+
+          <!-- クイックボタン -->
+          <div class="quick-chips-wrap">
+            <div class="quick-label">✨ ワンタップで注文（下の枠に自由入力もOK！）</div>
+            <div class="quick-chips" id="quickChips">
+              <button class="chip-btn" data-prompt="英単語の意味を当てて敵を撃つ勉強シューティングゲームを作って！">📚 英単語シューティング</button>
+              <button class="chip-btn" data-prompt="落ちてくる元素記号を集めて化学式を作る勉強アクションゲームを作って！">🧪 化学式キャッチ</button>
+              <button class="chip-btn" data-prompt="タップでジャンプして障害物を避けるランゲームを作って！">🏃 ジャンプ避けゲーム</button>
+              <button class="chip-btn" data-prompt="宇宙船を動かして敵を撃つシューティングゲームを作って！">🚀 宇宙シューティング</button>
+              <button class="chip-btn" data-prompt="高校理科・雑学の4択クイズゲームを作って！">🧠 4択クイズ</button>
+              <button class="chip-btn" data-prompt="連打でコインを増やしてレベルアップするクリッカーゲームを作って！">🍪 連打クリッカー</button>
+              <button class="chip-btn mod" data-prompt="今のゲームをもっとスピードアップして難しくして！">⚡ もっと難しく</button>
+              <button class="chip-btn mod" data-prompt="見た目をサイバーで派手なエフェクトいっぱいにして！">🌈 派手にして</button>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="chatInput" rows="1" placeholder="例：落ちてくる星をキャッチするゲーム作って！"></textarea>
+            <button class="send-btn" id="btnSend">つくる 🚀</button>
+          </div>
+        </div>
+
+        <!-- 右：リアルタイムプレビュー -->
+        <div class="preview-pane" id="previewPane">
+          <div class="preview-toolbar">
+            <div class="preview-title-wrap">
+              <span>🎮</span>
+              <span class="preview-title" id="previewGameTitle">まだゲームはありません</span>
+            </div>
+            <div class="preview-btns">
+              <button class="btn-action new-game" id="btnNewGame" title="新しくゲームを作る">🆕 新しく作る</button>
+              <button class="btn-action fix" id="btnFixGame" disabled>🔧 直してもらう</button>
+              <button class="btn-action" id="btnReloadGame" disabled>🔄 リセット</button>
+              <button class="btn-action publish" id="btnPublishGame" disabled>🚀 広場に投稿</button>
+            </div>
+          </div>
+
+          <div class="preview-stage">
+            <div class="game-frame-wrap">
+              <iframe class="game-iframe" id="gameFrame" sandbox="allow-scripts" title="ゲームプレビュー"></iframe>
+              <div class="empty-stage" id="emptyStage">
+                <div class="empty-icon">🎮</div>
+                <h2 style="font-size:18px; margin-bottom:8px;">ここに君のゲームが生まれるよ！</h2>
+                <p style="font-size:13px; color:var(--text-sub); max-width:320px; line-height:1.6;">
+                  左（またはチャットタブ）からロッカーくんに「こんなゲーム作りたい！」と話しかけてみてね。<br>
+                  <span style="color:var(--accent-gold);">※キー未設定でもボタンから体験ゲームが遊べます！</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. あそぶ画面（みんなの作品広場） -->
+    <section class="view-section" id="view-arcade">
+      <div class="scroll-view">
+        <div class="container">
+          <div class="sub-nav-header">
+            <div>
+              <h2 class="section-title">🎮 みんなのゲーム広場</h2>
+              <p style="font-size:12px; color:var(--text-sub);">※プロトタイプ版：作ったゲームを投稿してこの画面でテストプレイできます（本番ではFirebaseで全国共有！）</p>
+            </div>
+            <button class="back-home-btn" data-go-view="home">⬅️ ホームへ</button>
+          </div>
+          <div class="arcade-controls-row">
+            <div class="arcade-filter-bar" id="arcadeFilterBar">
+              <button type="button" class="filter-pill active" data-genre="all">🌟 すべて</button>
+              <button type="button" class="filter-pill" data-genre="study">📚 勉強</button>
+              <button type="button" class="filter-pill" data-genre="action">⚡ アクション</button>
+              <button type="button" class="filter-pill" data-genre="quiz">🧠 クイズ</button>
+              <button type="button" class="filter-pill" data-genre="puzzle">🧩 パズル</button>
+              <button type="button" class="filter-pill" data-genre="other">🎯 その他</button>
+            </div>
+            <select class="sort-select" id="arcadeSortSelect" aria-label="並び替え">
+              <option value="newest">🆕 新着順</option>
+              <option value="likes">❤️ 人気順</option>
+              <option value="plays">▶ プレイ数順</option>
+            </select>
+          </div>
+          <div class="arcade-grid" id="arcadeGrid">
+            <!-- JSでカード生成 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ランキング画面（人気ゲーム＆週間トップクリエイター） -->
+    <section class="view-section" id="view-ranking">
+      <div class="scroll-view">
+        <div class="container">
+          <div class="sub-nav-header">
+            <div>
+              <h2 class="section-title">🏆 クリエイト・ランキング</h2>
+              <p style="font-size:12px; color:var(--text-sub);">広場の「❤️ いいね」に応じてリアルタイムで順位が変動するよ！</p>
+            </div>
+            <button class="back-home-btn" data-go-view="home">⬅️ ホームへ</button>
+          </div>
+
+          <div class="ranking-tabs">
+            <button class="ranking-tab-btn active" id="rankTabGames">🎮 人気ゲームTOP</button>
+            <button class="ranking-tab-btn" id="rankTabCreators">👑 週間トップクリエイター</button>
+          </div>
+
+          <div class="ranking-list" id="rankingList">
+            <!-- JSで生成 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. メッセージ（当選者DM＆特別通知）画面 -->
+    <section class="view-section" id="view-dm">
+      <div class="scroll-view">
+        <div class="container">
+          <div class="sub-nav-header">
+            <div>
+              <h2 class="section-title">📩 メッセージ（当選者DM・運営通知）</h2>
+              <p style="font-size:12px; color:var(--text-sub);">運営からの特別スカウトや公式化オファーがここに届くよ！</p>
+            </div>
+            <button class="back-home-btn" data-go-view="home">⬅️ ホームへ</button>
+          </div>
+
+          <div id="dmCustomList"></div>
+
+          <div class="dm-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <span class="official-badge">👑 ロジカ制作室 公式スカウト</span>
+              <span style="font-size:11px; color:var(--accent-gold); font-weight:800;">🎉 特別通知（イメージ）</span>
+            </div>
+            <h3 style="font-size:16px; margin-bottom:8px; color:#fef08a;">🎉 あなたのゲームがロジカ公式化の候補に選ばれました！</h3>
+            <p style="font-size:13px; color:var(--text-sub); line-height:1.65;">
+              こんにちは、<strong style="color:#fff;" id="dmCreatorName">ゲスト</strong>さん！<br>
+              あなたが『クリエイト・ロジカ』で制作・公開したミニゲームが今週のランキングで大きな盛り上がりを見せています！<br>
+              ロジカ制作室で専用グラフィック・BGM・対戦機能を追加したフルゲーム『〇〇・ロジカ』として開発・公開するプロジェクト候補にノミネートされました。<br>
+              （リリース時にはゲーム内に <strong style="color:var(--accent-cyan);">「Original Idea by <span id="dmCreatorCredit">ゲスト</span>」</strong> が刻まれます！）
+            </p>
+            <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+              <button class="btn-primary" data-go-view="studio">🛠️ 次の神ゲーを作る</button>
+              <button class="btn-secondary" data-go-view="ranking">🏆 ランキングを見る</button>
+            </div>
+          </div>
+
+          <div class="dm-card" style="border-color: rgba(0, 229, 255, 0.4);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="official-badge" style="background:rgba(0, 229, 255, 0.2); color:var(--accent-cyan);">📣 運営からのお知らせ</span>
+              <span style="font-size:11px; color:var(--text-sub);">今週のテーマ</span>
+            </div>
+            <h3 style="font-size:15px; margin-bottom:6px;">✨ 『10秒でハマる！』ワンタップミニゲーム募集中</h3>
+            <p style="font-size:13px; color:var(--text-sub); line-height:1.6;">
+              スマホでサッと遊べて思わずもう1回やりたくなるアイデアを大募集！作ったゲームは「🚀 広場に投稿」でみんなに遊んでもらおう。
+            </p>
+          </div>
+
+          <div class="dm-card" style="border-color: var(--border);">
+            <h3 style="font-size:15px; margin-bottom:6px;">🛡️ 安全・安心のルール（Triple Guard）</h3>
+            <p style="font-size:13px; color:var(--text-sub); line-height:1.6;">
+              1. ロッカーAIが安全なHTML5ゲームのみを生成します。<br>
+              2. 生成コードは自動で安全チェックされ、怪しい通信をブロックします。<br>
+              3. すべてのゲームは隔離された安全なフレーム内で動作します。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. せってい画面（プロフィール・アイコン変更＆AIキー設定） -->
+    <section class="view-section" id="view-settings">
+      <div class="scroll-view">
+        <div class="container">
+          <div class="sub-nav-header">
+            <div>
+              <h2 class="section-title" id="settingsSecretTrigger" style="user-select:none;">⚙️ せってい</h2>
+              <p style="font-size:12px; color:var(--text-sub);">クリエイター名・アイコンの変更や、ロッカーAIの接続設定ができるよ</p>
+            </div>
+            <button class="back-home-btn" data-go-view="home">⬅️ ホームへ</button>
+          </div>
+
+          <!-- プロフィール設定カード -->
+          <div class="settings-card">
+            <div class="settings-card-title">👤 クリエイタープロフィール</div>
+            <div class="form-group">
+              <label class="form-label" for="settingsCreatorName">クリエイター名（広場・ランキングに表示）</label>
+              <input type="text" class="form-input" id="settingsCreatorName" maxlength="16" placeholder="例：ロジカ博士、ゆうき">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">マイアイコンを選ぼう！（現在：<span id="settingsIconPreview" style="font-size:18px;">🤖</span>）</label>
+              <div class="icon-picker-grid" id="iconPickerGrid">
+                <button type="button" class="icon-choice-btn" data-icon="🤖">🤖</button>
+                <button type="button" class="icon-choice-btn" data-icon="🧑‍🚀">🧑‍🚀</button>
+                <button type="button" class="icon-choice-btn" data-icon="🧬">🧬</button>
+                <button type="button" class="icon-choice-btn" data-icon="⚡">⚡</button>
+                <button type="button" class="icon-choice-btn" data-icon="🎮">🎮</button>
+                <button type="button" class="icon-choice-btn" data-icon="👑">👑</button>
+                <button type="button" class="icon-choice-btn" data-icon="🦊">🦊</button>
+                <button type="button" class="icon-choice-btn" data-icon="🐱">🐱</button>
+                <button type="button" class="icon-choice-btn" data-icon="👾">👾</button>
+                <button type="button" class="icon-choice-btn" data-icon="🎨">🎨</button>
+                <button type="button" class="icon-choice-btn" data-icon="🚀">🚀</button>
+                <button type="button" class="icon-choice-btn" data-icon="🌟">🌟</button>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn-primary" id="btnSaveProfileSettings">💾 プロフィールを保存</button>
+            </div>
+          </div>
+
+          <!-- ロッカーAI 本気モード設定カード -->
+          <div class="settings-card" id="settingsAiCard">
+            <div class="settings-card-title">🔑 ロッカーAI 本気モード設定（無料）</div>
+            <p class="modal-desc">Google AI Studio の無料APIキーを入力すると、ロッカーくんが本物のAI（Gemini 3.8 Flash）として起動し、どんな自由なゲームもリアルタイムに作れるようになります！</p>
+
+            <div class="js-guide-slot"></div>
+
+            <div class="form-group">
+              <label class="form-label" for="inputApiKey">Gemini API キー</label>
+              <input type="password" class="form-input" id="inputApiKey" placeholder="AIzaSy...">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="selectModel">使用AIモデル</label>
+              <select class="form-input" id="selectModel">
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash（最新・高性能・おすすめ）</option>
+                <option value="gemini-3.6-flash">Gemini 3.6 Flash（安定版）</option>
+                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite（超高速・混雑回避用）</option>
+              </select>
+            </div>
+
+            <div class="modal-actions">
+              <button class="btn-secondary" id="btnClearKey" style="margin-right:auto; color:#fca5a5;">キーを削除</button>
+              <button class="btn-primary" id="btnSaveSettings">保存して接続 ✨</button>
+            </div>
+          </div>
+
+          <!-- 管理者パネルカード（管理者モードON時のみ表示・一般ユーザーには非表示） -->
+          <div class="settings-card" id="settingsAdminCard" style="display:none; border-color:rgba(251,191,36,0.55);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <div class="settings-card-title" style="margin-bottom:0; color:#fef08a;">🛡️ 管理者モード（ON）</div>
+              <button type="button" class="btn-action" id="btnAdminTurnOff" style="border-color:rgba(248,113,113,0.45); color:#fca5a5;">🔒 管理者モードをOFFにする</button>
+            </div>
+
+            <div class="admin-section">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <strong style="font-size:14px; color:#fef08a;">📩 公式化スカウトDM送信</strong>
+                <button type="button" class="btn-action" id="btnAdminFillTop1" style="border-color:rgba(251,191,36,0.5); color:#fde68a;">🏆 ランキング1位をセット</button>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label" for="adminDmTargetAuthor">送信先クリエイター名（* で全員）</label>
+                <input type="text" class="form-input" id="adminDmTargetAuthor" placeholder="例：ゆうき">
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label" for="adminDmGameTitle">対象ゲーム名</label>
+                <input type="text" class="form-input" id="adminDmGameTitle" placeholder="例：爆速英単語シューター">
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label" for="adminDmMessage">メッセージ本文</label>
+                <textarea class="form-input" id="adminDmMessage" rows="3">🎉 おめでとうございます！あなたの作品が今週のランキングで大きな注目を集め、ロジカ制作室の公式フルゲーム化スカウト候補に選ばれました！</textarea>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="button" class="btn-primary" id="btnAdminSendDm">📩 スカウト通知を送る</button>
+              </div>
+            </div>
+
+            <div class="admin-section">
+              <strong style="font-size:14px; color:var(--accent-cyan); display:block; margin-bottom:8px;">🎮 広場作品の管理（公式マーク・削除）</strong>
+              <div id="adminGamesList" style="max-height:260px; overflow-y:auto;"></div>
+            </div>
+
+            <div class="admin-section" style="margin-bottom:0;">
+              <strong style="font-size:14px; color:#fca5a5; display:block; margin-bottom:8px;">🚩 届いた通報一覧</strong>
+              <div id="adminReportsList" style="max-height:200px; overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== モーダル：初回オンボーディング（2ステップ：名前 ➔ APIキー） ===== -->
+<div class="modal-backdrop" id="modalName">
+  <div class="modal-box">
+    <!-- ステップ1：クリエイター名 -->
+    <div class="onboard-step active" id="onboardStep1">
+      <div class="modal-title">🛠️ クリエイト・ロジカへようこそ！</div>
+      <p class="modal-desc">ステップ 1 / 2：ゲームを作ったり広場に投稿したりするときに表示される、あなたの「クリエイター名」を決めてね！</p>
+      <div class="form-group">
+        <label class="form-label" for="inputCreatorName">クリエイター名（ニックネーム）</label>
+        <input type="text" class="form-input" id="inputCreatorName" maxlength="16" placeholder="例：ロジカ博士、ゆうき">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnSkipName">ゲストで次へ</button>
+        <button class="btn-primary" id="btnSaveName">決定して次へ ➔</button>
+      </div>
+    </div>
+
+    <!-- ステップ2：APIキー案内 -->
+    <div class="onboard-step" id="onboardStep2">
+      <div class="modal-title">🔑 ロッカーAIを起動しよう！（無料）</div>
+      <p class="modal-desc">ステップ 2 / 2：自分だけの無料Gemini APIキーを入れると、ロッカーAIと会話してどんなゲームでも自由に作れるようになるよ！</p>
+
+      <div class="js-guide-slot"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="inputOnboardApiKey">Gemini API キー（あとからでもOK）</label>
+        <input type="password" class="form-input" id="inputOnboardApiKey" placeholder="AIzaSy... をここに貼り付け">
+      </div>
+
+      <div class="modal-actions" style="flex-wrap:wrap;">
+        <button class="btn-secondary" id="btnSkipToArcade" style="margin-right:auto;">スキップして『あそぶ』を見る</button>
+        <button class="btn-primary" id="btnSaveOnboardKey">保存してつくる 🚀</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== モーダル：広場に投稿 ===== -->
+<div class="modal-backdrop" id="modalPublish">
+  <div class="modal-box">
+    <div class="modal-title">🚀 みんなの広場に投稿しよう！</div>
+    <p class="modal-desc">今プレビューで動いているゲームを「🎮 あそぶ」の広場に公開します。</p>
+    <div class="form-group">
+      <label class="form-label" for="inputPublishTitle">ゲームのタイトル</label>
+      <input type="text" class="form-input" id="inputPublishTitle" maxlength="24" placeholder="例：爆速サイバージャンプ">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="inputPublishEmoji">アイコン絵文字</label>
+      <input type="text" class="form-input" id="inputPublishEmoji" maxlength="4" value="🎮">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="selectPublishGenre">ジャンルタグ</label>
+      <select class="form-input" id="selectPublishGenre">
+        <option value="study">📚 勉強</option>
+        <option value="action">⚡ アクション</option>
+        <option value="quiz">🧠 クイズ</option>
+        <option value="puzzle">🧩 パズル</option>
+        <option value="other">🎯 その他</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelPublish">キャンセル</button>
+      <button class="btn-primary" id="btnConfirmPublish">公開する！ 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== モーダル：あそぶ専用プレイヤー（改造・投稿不可） ===== -->
+<div class="modal-backdrop" id="modalPlayGame">
+  <div class="play-modal-box">
+    <div class="play-modal-header">
+      <div class="play-modal-info">
+        <div class="play-modal-emoji" id="playModalEmoji">🎮</div>
+        <div class="play-modal-title-wrap">
+          <div class="play-modal-title" id="playModalTitle">ゲームタイトル</div>
+          <div class="play-modal-author" id="playModalAuthor">作者</div>
+        </div>
+      </div>
+      <div class="play-modal-actions">
+        <span class="play-count-pill" id="playModalPlays">▶ 0</span>
+        <button class="like-btn" id="btnPlayModalLike">❤️ 0</button>
+        <button class="report-btn" id="btnPlayModalReport" title="問題のある作品を通報">🚩</button>
+        <button class="btn-action" id="btnPlayModalReload">🔄 リセット</button>
+        <button class="btn-action" id="btnClosePlayModal" style="border-color:rgba(248,113,113,0.4); color:#fca5a5;">✖ 閉じる</button>
+      </div>
+    </div>
+    <div class="play-modal-stage">
+      <div class="play-modal-frame-wrap">
+        <iframe class="game-iframe" id="playModalFrame" sandbox="allow-scripts" title="ゲームプレイ画面"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 管理者ログインモーダル（シークレット） ===== -->
+<div class="modal-backdrop" id="modalAdminAuth">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-title">🔐 管理者アクセス</div>
+    <p class="modal-desc">管理者パスコードを入力してください。</p>
+    <div class="form-group">
+      <label class="form-label" for="inputAdminPass">パスコード</label>
+      <input type="password" class="form-input" id="inputAdminPass" placeholder="パスコードを入力">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelAdminAuth">キャンセル</button>
+      <button class="btn-primary" id="btnSubmitAdminAuth">ログイン</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Firebase SDK (Compat v9) ===== -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== Firebase 初期化 =====
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyA6FWRsITi_sIdZmzMW5rScjP675PitBA8",
+    authDomain: "create-logica.firebaseapp.com",
+    projectId: "create-logica",
+    storageBucket: "create-logica.firebasestorage.app",
+    messagingSenderId: "859916324797",
+    appId: "1:859916324797:web:90b41dc2f1fddccc448cd4"
+  };
+
+  let db = null;
+  try {
+    if (window.firebase && !firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.firestore();
+    } else if (window.firebase) {
+      db = firebase.firestore();
+    }
+  } catch (err) {
+    console.warn('Firebase init error, fallback to local storage:', err);
+  }
+
+  // ===== 状態管理 =====
+  const STORAGE_KEYS = {
+    CREATOR_NAME: 'create_logica_creator_name',
+    CREATOR_ICON: 'create_logica_creator_icon',
+    API_KEY: 'create_logica_gemini_key',
+    MODEL: 'create_logica_gemini_model',
+    ARCADE_GAMES: 'create_logica_arcade_games',
+    LIKED_IDS: 'create_logica_liked_ids',
+    MY_GAME_IDS: 'create_logica_my_game_ids',
+    SCOUT_DMS: 'create_logica_scout_dms',
+    REPORTS: 'create_logica_reports',
+    DM_READ: 'create_logica_dm_read',
+    ADMIN_MODE: 'create_logica_admin_mode'
+  };
+
+  const GENRE_LABELS = {
+    study: '📚 勉強',
+    action: '⚡ アクション',
+    quiz: '🧠 クイズ',
+    puzzle: '🧩 パズル',
+    other: '🎯 その他'
+  };
+
+  function loadIdList(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  let state = {
+    creatorName: localStorage.getItem(STORAGE_KEYS.CREATOR_NAME) || '',
+    creatorIcon: localStorage.getItem(STORAGE_KEYS.CREATOR_ICON) || '🤖',
+    apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
+    model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-3.8-flash',
+    dmRead: localStorage.getItem(STORAGE_KEYS.DM_READ) === '1',
+    isAdmin: localStorage.getItem(STORAGE_KEYS.ADMIN_MODE) === '1',
+    likedIds: loadIdList(STORAGE_KEYS.LIKED_IDS),
+    myGameIds: loadIdList(STORAGE_KEYS.MY_GAME_IDS),
+    arcadeGenreFilter: 'all',
+    arcadeSort: 'newest',
+    lastPublishAt: 0,
+    rankingTab: 'games',
+    currentCode: '',
+    currentTitle: 'まだゲームはありません',
+    playingGameId: null,
+    isGenerating: false,
+    chatHistory: []
+  };
+
+  // ===== DOM要素 =====
+  const el = {
+    btnBrandHome: document.getElementById('btnBrandHome'),
+    navTabs: document.querySelectorAll('.nav-tab'),
+    views: document.querySelectorAll('.view-section'),
+    headerCreatorIcon: document.getElementById('headerCreatorIcon'),
+    headerCreatorName: document.getElementById('headerCreatorName'),
+    headerAiLabel: document.getElementById('headerAiLabel'),
+    dmCreatorName: document.getElementById('dmCreatorName'),
+    dmCreatorCredit: document.getElementById('dmCreatorCredit'),
+    navDmBadge: document.getElementById('navDmBadge'),
+    homeDmBadge: document.getElementById('homeDmBadge'),
+    homeArcadeCountBadge: document.getElementById('homeArcadeCountBadge'),
+    homeFeaturedCard: document.getElementById('homeFeaturedCard'),
+    homeFeaturedTitle: document.getElementById('homeFeaturedTitle'),
+    homeFeaturedAuthor: document.getElementById('homeFeaturedAuthor'),
+    homeFeaturedPlays: document.getElementById('homeFeaturedPlays'),
+    homeFeaturedLikes: document.getElementById('homeFeaturedLikes'),
+    homeNewsCard: document.getElementById('homeNewsCard'),
+    apiStatusDot: document.getElementById('apiStatusDot'),
+    aiModeTag: document.getElementById('aiModeTag'),
+    chatMessages: document.getElementById('chatMessages'),
+    chatInput: document.getElementById('chatInput'),
+    btnSend: document.getElementById('btnSend'),
+    quickChips: document.getElementById('quickChips'),
+    gameFrame: document.getElementById('gameFrame'),
+    emptyStage: document.getElementById('emptyStage'),
+    previewGameTitle: document.getElementById('previewGameTitle'),
+    btnNewGame: document.getElementById('btnNewGame'),
+    btnFixGame: document.getElementById('btnFixGame'),
+    btnReloadGame: document.getElementById('btnReloadGame'),
+    btnPublishGame: document.getElementById('btnPublishGame'),
+    arcadeFilterBar: document.getElementById('arcadeFilterBar'),
+    arcadeSortSelect: document.getElementById('arcadeSortSelect'),
+    arcadeGrid: document.getElementById('arcadeGrid'),
+    dmCustomList: document.getElementById('dmCustomList'),
+    // ランキング
+    rankTabGames: document.getElementById('rankTabGames'),
+    rankTabCreators: document.getElementById('rankTabCreators'),
+    rankingList: document.getElementById('rankingList'),
+    // せってい画面
+    settingsCreatorName: document.getElementById('settingsCreatorName'),
+    settingsIconPreview: document.getElementById('settingsIconPreview'),
+    iconPickerGrid: document.getElementById('iconPickerGrid'),
+    btnSaveProfileSettings: document.getElementById('btnSaveProfileSettings'),
+    btnClearKey: document.getElementById('btnClearKey'),
+    btnSaveSettings: document.getElementById('btnSaveSettings'),
+    inputApiKey: document.getElementById('inputApiKey'),
+    selectModel: document.getElementById('selectModel'),
+    // スマホ切替
+    mobBtnChat: document.getElementById('mobBtnChat'),
+    mobBtnPreview: document.getElementById('mobBtnPreview'),
+    chatPane: document.getElementById('chatPane'),
+    previewPane: document.getElementById('previewPane'),
+    // モーダル・ヘッダーボタン
+    modalName: document.getElementById('modalName'),
+    onboardStep1: document.getElementById('onboardStep1'),
+    onboardStep2: document.getElementById('onboardStep2'),
+    inputCreatorName: document.getElementById('inputCreatorName'),
+    btnSaveName: document.getElementById('btnSaveName'),
+    btnSkipName: document.getElementById('btnSkipName'),
+    inputOnboardApiKey: document.getElementById('inputOnboardApiKey'),
+    btnSkipToArcade: document.getElementById('btnSkipToArcade'),
+    btnSaveOnboardKey: document.getElementById('btnSaveOnboardKey'),
+    btnCreatorProfile: document.getElementById('btnCreatorProfile'),
+    btnOpenSettings: document.getElementById('btnOpenSettings'),
+    modalPublish: document.getElementById('modalPublish'),
+    inputPublishTitle: document.getElementById('inputPublishTitle'),
+    inputPublishEmoji: document.getElementById('inputPublishEmoji'),
+    selectPublishGenre: document.getElementById('selectPublishGenre'),
+    btnCancelPublish: document.getElementById('btnCancelPublish'),
+    btnConfirmPublish: document.getElementById('btnConfirmPublish'),
+    // プレイ専用モーダル
+    modalPlayGame: document.getElementById('modalPlayGame'),
+    playModalEmoji: document.getElementById('playModalEmoji'),
+    playModalTitle: document.getElementById('playModalTitle'),
+    playModalAuthor: document.getElementById('playModalAuthor'),
+    playModalPlays: document.getElementById('playModalPlays'),
+    btnPlayModalLike: document.getElementById('btnPlayModalLike'),
+    btnPlayModalReport: document.getElementById('btnPlayModalReport'),
+    btnPlayModalReload: document.getElementById('btnPlayModalReload'),
+    btnClosePlayModal: document.getElementById('btnClosePlayModal'),
+    playModalFrame: document.getElementById('playModalFrame'),
+    // 管理者
+    settingsSecretTrigger: document.getElementById('settingsSecretTrigger'),
+    settingsAdminCard: document.getElementById('settingsAdminCard'),
+    btnAdminTurnOff: document.getElementById('btnAdminTurnOff'),
+    modalAdminAuth: document.getElementById('modalAdminAuth'),
+    inputAdminPass: document.getElementById('inputAdminPass'),
+    btnCancelAdminAuth: document.getElementById('btnCancelAdminAuth'),
+    btnSubmitAdminAuth: document.getElementById('btnSubmitAdminAuth'),
+    btnAdminFillTop1: document.getElementById('btnAdminFillTop1'),
+    adminDmTargetAuthor: document.getElementById('adminDmTargetAuthor'),
+    adminDmGameTitle: document.getElementById('adminDmGameTitle'),
+    adminDmMessage: document.getElementById('adminDmMessage'),
+    btnAdminSendDm: document.getElementById('btnAdminSendDm'),
+    adminGamesList: document.getElementById('adminGamesList'),
+    adminReportsList: document.getElementById('adminReportsList')
+  };
+
+  // ===== デモ用ミニゲーム生成テンプレート（キー未設定時の体験用） =====
+  const DEMO_GAMES = {
+    vocabShooter: {
+      title: '📚 英単語シューター',
+      reply: '遊んで学べる「英単語シューター」を作ったよ！\n上に出る英単語の意味に合うターゲットをタップして撃ち抜こう！連続正解でスコアアップ！',
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#090d16;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100vh;padding:16px;box-sizing:border-box;touch-action:manipulation;}#hud{width:100%;max-width:380px;display:flex;justify-content:space-between;font-weight:900;color:#00e5ff;font-size:16px;}#wordBox{background:#1e293b;border:2px solid #00e5ff;border-radius:16px;padding:18px 24px;text-align:center;width:100%;max-width:360px;box-shadow:0 0 20px rgba(0,229,255,0.2);}#en{font-size:30px;font-weight:900;color:#fef08a;margin:4px 0;}#targets{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px;}.tbtn{padding:16px 10px;border-radius:14px;border:2px solid #38bdf8;background:#0f172a;color:#fff;font-size:15px;font-weight:800;cursor:pointer;}.tbtn:active{transform:scale(0.95);background:#1d4ed8;}#msg{min-height:24px;font-weight:900;font-size:15px;}</style></head><body><div id="hud"><span id="sc">SCORE: 0</span><span id="lf">❤️❤️❤️</span></div><div id="wordBox"><div style="font-size:11px;color:#94a3b8;">この英単語の意味を撃て！🎯</div><div id="en">achieve</div></div><div id="msg"></div><div id="targets"></div><script>const ws=[{e:'achieve',a:'達成する',o:['達成する','避ける','壊す','忘れる']},{e:'improve',a:'改善する',o:['迷う','改善する','隠す','拒む']},{e:'require',a:'必要とする',o:['笑う','走る','必要とする','捨てる']},{e:'provide',a:'提供する',o:['提供する','壊す','眠る','忘れる']},{e:'reduce',a:'減らす',o:['増やす','減らす','投げる','歌う']}];let sc=0,lf=3,cur=0;function next(){if(lf<=0){document.getElementById('wordBox').innerHTML='<h2>💥 GAME OVER</h2><p style="color:#00e5ff;font-size:20px;font-weight:900;">SCORE: '+sc+'</p>';document.getElementById('targets').innerHTML='<button class="tbtn" style="grid-column:1/-1;background:#2563eb" onclick="sc=0;lf=3;cur=0;next()">🔄 もう一回</button>';return;}const q=ws[cur%ws.length];document.getElementById('en').textContent=q.e;document.getElementById('sc').textContent='SCORE: '+sc;document.getElementById('lf').textContent='❤️'.repeat(lf);const arr=[...q.o].sort(()=>Math.random()-0.5);document.getElementById('targets').innerHTML=arr.map(t=>'<button class="tbtn" onclick="hit(\\''+t+'\\')">'+t+'</button>').join('');}window.hit=t=>{const m=document.getElementById('msg');if(t===ws[cur%ws.length].a){sc+=100;m.style.color='#34d399';m.textContent='🎯 HIT! +100';}else{lf--;m.style.color='#f87171';m.textContent='💥 MISS!';}cur++;setTimeout(()=>{m.textContent='';next();},450);};next();<\/script></body></html>`
+    },
+    jump: {
+      title: '⚡ サイバージャンプ',
+      reply: 'おっ、ジャンプ避けゲームだね！了解！\n画面タップ（またはスペースキー）で障害物を飛び越える『サイバージャンプ』を作ったよ！右（またはゲーム画面）で遊んでみて！',
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#090d16;color:#fff;font-family:sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:manipulation;}canvas{background:linear-gradient(#0f172a,#1e1b4b);border-radius:12px;max-width:100%;max-height:100%;}#ui{position:absolute;top:14px;font-size:20px;font-weight:900;color:#00e5ff;text-shadow:0 0 8px #00e5ff;}</style></head><body><div id="ui">SCORE: 0</div><canvas id="c" width="400" height="500"></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d'),ui=document.getElementById('ui');let py=380,vy=0,g=0.7,obs=[],score=0,over=false,spd=4.5;function reset(){py=380;vy=0;obs=[];score=0;over=false;spd=4.5;}function jump(){if(over){reset();return;}if(py>=380)vy=-13.5;}window.addEventListener('pointerdown',jump);window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp')jump();});setInterval(()=>{if(!over)obs.push({x:420,w:24+Math.random()*16,h:34+Math.random()*36});},1250);function loop(){x.clearRect(0,0,400,500);x.fillStyle='#334155';x.fillRect(0,420,400,80);if(!over){vy+=g;py+=vy;if(py>380){py=380;vy=0;}score++;spd=4.5+score*0.003;ui.textContent='SCORE: '+Math.floor(score/10);}x.fillStyle='#00e5ff';x.fillRect(60,py,34,40);x.fillStyle='#ec4899';obs.forEach((o,i)=>{if(!over)o.x-=spd;x.fillRect(o.x,420-o.h,o.w,o.h);if(o.x<94&&o.x+o.w>60&&py+40>420-o.h){over=true;}if(o.x<-50)obs.splice(i,1);});if(over){x.fillStyle='rgba(0,0,0,0.65)';x.fillRect(0,0,400,500);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.textAlign='center';x.fillText('GAME OVER!',200,220);x.font='16px sans-serif';x.fillStyle='#00e5ff';x.fillText('タップでリトライ',200,260);}requestAnimationFrame(loop);}loop();<\/script></body></html>`
+    },
+    shooter: {
+      title: '🚀 スペースシューター',
+      reply: '宇宙シューティングだね！任せて！\n指でドラッグ（または矢印キー）で機体を動かして、自動で発射されるレーザーで敵を撃ち落とすゲームを組み立てたよ！',
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#05070e;color:#fff;font-family:sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;touch-action:none;}canvas{background:#090d1a;max-width:100%;max-height:100%;}#ui{position:absolute;top:12px;font-weight:900;font-size:18px;color:#fbbf24;}</style></head><body><div id="ui">SCORE: 0</div><canvas id="c" width="400" height="540"></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d'),ui=document.getElementById('ui');let px=200,bul=[],en=[],score=0,over=false,t=0;c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();px=(e.clientX-r.left)*(400/r.width);});c.addEventListener('pointerdown',e=>{if(over){en=[];bul=[];score=0;over=false;}const r=c.getBoundingClientRect();px=(e.clientX-r.left)*(400/r.width);});function loop(){x.clearRect(0,0,400,540);t++;if(!over){if(t%10===0)bul.push({x:px,y:470});if(t%35===0)en.push({x:20+Math.random()*360,y:-20,r:16});}x.fillStyle='#00e5ff';x.beginPath();x.moveTo(px,470);x.lineTo(px-16,505);x.lineTo(px+16,505);x.fill();x.fillStyle='#fbbf24';bul.forEach((b,bi)=>{b.y-=9;x.fillRect(b.x-2,b.y,4,12);if(b.y<-20)bul.splice(bi,1);});x.fillStyle='#f43f5e';en.forEach((e,ei)=>{if(!over)e.y+=3.2;x.beginPath();x.arc(e.x,e.y,e.r,0,Math.PI*2);x.fill();if(Math.hypot(e.x-px,e.y-490)<28)over=true;if(e.y>560)en.splice(ei,1);bul.forEach((b,bi)=>{if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+6){en.splice(ei,1);bul.splice(bi,1);score+=100;ui.textContent='SCORE: '+score;}});});if(over){x.fillStyle='rgba(0,0,0,0.7)';x.fillRect(0,0,400,540);x.fillStyle='#fff';x.font='bold 26px sans-serif';x.textAlign='center';x.fillText('GAME OVER',200,250);x.font='16px sans-serif';x.fillStyle='#00e5ff';x.fillText('タップでリスタート',200,290);}requestAnimationFrame(loop);}loop();<\/script></body></html>`
+    },
+    quiz: {
+      title: '🧠 ロジカ4択クイズ',
+      reply: '4択クイズゲームを作成したよ！\n理系・雑学の3問チャレンジになってるよ。AIキーを設定すれば好きなアニメや教科のクイズも無限に作れるよ！',
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#111827;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;box-sizing:border-box;}.box{width:100%;max-width:380px;background:#1f2937;padding:20px;border-radius:16px;border:1px solid #374151;text-align:center;}h2{font-size:17px;margin-bottom:16px;line-height:1.5;}.opt{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #4b5563;background:#374151;color:#fff;font-size:14px;font-weight:bold;cursor:pointer;}.opt:active{transform:scale(0.98);}.msg{margin-top:10px;font-weight:bold;min-height:24px;}</style></head><body><div class="box" id="app"></div><script>const qs=[{q:'水の化学式はどれ？',a:['CO2','H2O','NaCl','O2'],c:1},{q:'地球から一番近い恒星（自分で光る星）は？',a:['シリウス','北極星','太陽','月'],c:2},{q:'光は1秒間に地球を約何周する？',a:['約1周','約7周半','約30周','約100周'],c:1}];let idx=0,sc=0;function render(){const app=document.getElementById('app');if(idx>=qs.length){app.innerHTML='<h2>🎉 クイズ終了！</h2><p style="font-size:24px;color:#00e5ff;font-weight:900;">'+sc+' / '+qs.length+' 問正解</p><button class="opt" style="background:#2563eb" onclick="idx=0;sc=0;render()">もう一回あそぶ</button>';return;}const q=qs[idx];app.innerHTML='<div style="color:#9ca3af;font-size:12px;margin-bottom:6px;">第'+(idx+1)+'問</div><h2>'+q.q+'</h2>'+q.a.map((t,i)=>'<button class="opt" onclick="ans('+i+')">'+t+'</button>').join('')+'<div class="msg" id="m"></div>';}window.ans=i=>{const m=document.getElementById('m');if(i===qs[idx].c){sc++;m.style.color='#34d399';m.textContent='⭕ 正解！';}else{m.style.color='#f87171';m.textContent='❌ ざんねん！';}setTimeout(()=>{idx++;render();},800);};render();<\/script></body></html>`
+    },
+    clicker: {
+      title: '🍪 爆速エナジークリッカー',
+      reply: '連打クリッカーゲーム完成！\n画面のクリスタルをタップしてエナジーを貯めて、アップグレードを買って秒間生産量を増やそう！',
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#0f172a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:manipulation;text-align:center;}#cnt{font-size:34px;font-weight:900;color:#00e5ff;}#btn{width:130px;height:130px;border-radius:50%;border:4px solid #00e5ff;background:radial-gradient(#3b82f6,#1e1b4b);font-size:52px;cursor:pointer;margin:20px;box-shadow:0 0 25px rgba(0,229,255,0.4);transition:transform 0.05s;}#btn:active{transform:scale(0.9);}.up{padding:10px 18px;border-radius:10px;border:none;background:#8b5cf6;color:#fff;font-weight:bold;cursor:pointer;margin:4px;}</style></head><body><div id="cnt">0 ⚡</div><div id="pps" style="color:#94a3b8;font-size:13px;">毎秒 +0 ⚡</div><button id="btn">💎</button><button class="up" id="u1">自動マシン (+2/秒) : 20⚡</button><script>let e=0,p=0,c=20;const cnt=document.getElementById('cnt'),pps=document.getElementById('pps'),u1=document.getElementById('u1');function upd(){cnt.textContent=Math.floor(e)+' ⚡';pps.textContent='毎秒 +'+p+' ⚡';u1.textContent='自動マシン (+2/秒) : '+c+'⚡';}document.getElementById('btn').onclick=()=>{e+=1;upd();};u1.onclick=()=>{if(e>=c){e-=c;p+=2;c=Math.floor(c*1.5);upd();}};setInterval(()=>{e+=p/10;upd();},100);<\/script></body></html>`
+    }
+  };
+
+  // ===== 初期広場データ =====
+  let memoryGames = [];
+
+  function getArcadeGames() {
+    if (memoryGames && memoryGames.length > 0) return memoryGames;
+    const saved = localStorage.getItem(STORAGE_KEYS.ARCADE_GAMES);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          memoryGames = parsed;
+          return memoryGames;
+        }
+      } catch (e) {}
+    }
+    memoryGames = [
+      { id: 'demo1', title: DEMO_GAMES.jump.title, emoji: '⚡', genre: 'action', author: 'ロッカー公式', authorIcon: '🤖', likes: 128, plays: 412, official: true, code: DEMO_GAMES.jump.code },
+      { id: 'demo2', title: DEMO_GAMES.shooter.title, emoji: '🚀', genre: 'action', author: 'コズミックゆうき', authorIcon: '🧑‍🚀', likes: 94, plays: 305, official: false, code: DEMO_GAMES.shooter.code },
+      { id: 'demo3', title: DEMO_GAMES.quiz.title, emoji: '🧠', genre: 'study', author: 'ロジカ博士', authorIcon: '🧬', likes: 76, plays: 248, official: false, code: DEMO_GAMES.quiz.code },
+      { id: 'demo4', title: DEMO_GAMES.clicker.title, emoji: '💎', genre: 'other', author: '爆速クリエイター', authorIcon: '⚡', likes: 52, plays: 189, official: false, code: DEMO_GAMES.clicker.code }
+    ];
+    return memoryGames;
+  }
+
+  function saveArcadeGames(games) {
+    memoryGames = games;
+    localStorage.setItem(STORAGE_KEYS.ARCADE_GAMES, JSON.stringify(games));
+  }
+
+  // ===== Firestore リアルタイム同期 =====
+  const FIRESTORE_COLLECTIONS = {
+    GAMES: 'cl_games',
+    DMS: 'cl_scout_dms',
+    REPORTS: 'cl_reports'
+  };
+
+  function setupFirestoreSync() {
+    if (!db) return;
+
+    // 1. 広場ゲームの全国同期（エラー回避のためクライアント側でソート）
+    db.collection(FIRESTORE_COLLECTIONS.GAMES)
+      .limit(60)
+      .onSnapshot(snapshot => {
+        if (!snapshot.empty) {
+          const remote = [];
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            remote.push({ id: doc.id, ...data });
+          });
+          remote.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          const demos = [
+            { id: 'demo1', title: DEMO_GAMES.jump.title, emoji: '⚡', genre: 'action', author: 'ロッカー公式', authorIcon: '🤖', likes: 128, plays: 412, official: true, code: DEMO_GAMES.jump.code },
+            { id: 'demo2', title: DEMO_GAMES.shooter.title, emoji: '🚀', genre: 'action', author: 'コズミックゆうき', authorIcon: '🧑‍🚀', likes: 94, plays: 305, official: false, code: DEMO_GAMES.shooter.code },
+            { id: 'demo3', title: DEMO_GAMES.quiz.title, emoji: '🧠', genre: 'study', author: 'ロジカ博士', authorIcon: '🧬', likes: 76, plays: 248, official: false, code: DEMO_GAMES.quiz.code },
+            { id: 'demo4', title: DEMO_GAMES.clicker.title, emoji: '💎', genre: 'other', author: '爆速クリエイター', authorIcon: '⚡', likes: 52, plays: 189, official: false, code: DEMO_GAMES.clicker.code }
+          ];
+          saveArcadeGames([...remote, ...demos]);
+          renderArcade();
+          renderHomeFeatured();
+          renderRanking();
+          if (state.isAdmin) renderAdminGamesList();
+        }
+      }, err => {
+        console.warn('Firestore games snapshot error:', err);
+      });
+
+    // 2. スカウトDMの同期
+    db.collection(FIRESTORE_COLLECTIONS.DMS)
+      .limit(30)
+      .onSnapshot(snapshot => {
+        if (!snapshot.empty) {
+          const remoteDms = [];
+          snapshot.forEach(doc => {
+            remoteDms.push({ id: doc.id, ...doc.data() });
+          });
+          remoteDms.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveScoutDms(remoteDms);
+          renderDms();
+          syncUIState();
+        }
+      }, err => {
+        console.warn('Firestore dms snapshot error:', err);
+      });
+
+    // 3. 通報の同期（管理者用）
+    db.collection(FIRESTORE_COLLECTIONS.REPORTS)
+      .limit(30)
+      .onSnapshot(snapshot => {
+        if (!snapshot.empty) {
+          const remoteReps = [];
+          snapshot.forEach(doc => {
+            remoteReps.push({ id: doc.id, ...doc.data() });
+          });
+          remoteReps.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveReports(remoteReps);
+          if (state.isAdmin) renderAdminReportsList();
+        }
+      }, err => {
+        console.warn('Firestore reports snapshot error:', err);
+      });
+  }
+
+  // ===== 安全性チェック（壁②：危険コード検査） =====
+  function validateGeneratedCode(html) {
+    const forbidden = [
+      /window\.top\s*\.\s*location/i,
+      /parent\.location/i,
+      /document\.cookie/i,
+      /eval\s*\(/i
+    ];
+    for (const pattern of forbidden) {
+      if (pattern.test(html)) {
+        return { safe: false, reason: '安全でないスクリプト命令が検出されました。' };
+      }
+    }
+    if (!html.includes('<') || html.length < 30) {
+      return { safe: false, reason: '有効なHTMLゲームコードを生成できませんでした。' };
+    }
+    return { safe: true };
+  }
+
+  // ===== プレビューへ反映 =====
+  function loadGameToPreview(code, title) {
+    const check = validateGeneratedCode(code);
+    if (!check.safe) {
+      addChatMessage('ai', `⚠️ おっと！安全チェックでブロックされたよ（${check.reason}）。もう一回頼んでみて！`);
+      return false;
+    }
+    state.currentCode = code;
+    state.currentTitle = title || 'オリジナルミニゲーム';
+    el.previewGameTitle.textContent = state.currentTitle;
+    el.emptyStage.style.display = 'none';
+    el.gameFrame.srcdoc = code;
+    el.btnFixGame.disabled = false;
+    el.btnReloadGame.disabled = false;
+    el.btnPublishGame.disabled = false;
+    return true;
+  }
+
+  // ===== ロッカーくんカスタムSVGアイコン =====
+  function getLockerSvg(size = 34) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- アンテナの輝き＆軸 -->
+        <circle cx="32" cy="8" r="6" fill="#fbbf24" fill-opacity="0.28"/>
+        <path d="M32 10V17" stroke="#00e5ff" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="32" cy="8" r="4.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"/>
+        <circle cx="30.6" cy="6.8" r="1.2" fill="#ffffff"/>
+        <!-- 左右のヘッドホン耳パーツ -->
+        <rect x="7" y="25" width="7" height="16" rx="3.5" fill="#00e5ff"/>
+        <rect x="50" y="25" width="7" height="16" rx="3.5" fill="#00e5ff"/>
+        <rect x="9" y="28" width="3" height="10" rx="1.5" fill="#0f172a"/>
+        <rect x="52" y="28" width="3" height="10" rx="1.5" fill="#0f172a"/>
+        <!-- 体（丸っこい胸元） -->
+        <path d="M18 52C18 46.5 24 44 32 44C40 44 46 46.5 46 52V58H18V52Z" fill="#cbd5e1"/>
+        <circle cx="32" cy="52" r="3.5" fill="#00e5ff"/>
+        <circle cx="32" cy="52" r="1.6" fill="#fef08a"/>
+        <!-- 丸っこい頭 -->
+        <rect x="12" y="16" width="40" height="31" rx="15" fill="#f8fafc" stroke="#00e5ff" stroke-width="2.2"/>
+        <!-- 頭の上のツヤ -->
+        <path d="M21 20.5C25 18.8 39 18.8 43 20.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.85"/>
+        <!-- 顔のダークバイザー -->
+        <rect x="16.5" y="22.5" width="31" height="20" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+        <!-- 輝くゴールドの目（左右） -->
+        <circle cx="25.5" cy="31.5" r="4.3" fill="#fbbf24" fill-opacity="0.25"/>
+        <circle cx="25.5" cy="31.5" r="3.2" fill="#fbbf24"/>
+        <circle cx="24.4" cy="30.2" r="1.2" fill="#ffffff"/>
+        <circle cx="38.5" cy="31.5" r="4.3" fill="#fbbf24" fill-opacity="0.25"/>
+        <circle cx="38.5" cy="31.5" r="3.2" fill="#fbbf24"/>
+        <circle cx="37.4" cy="30.2" r="1.2" fill="#ffffff"/>
+        <!-- ほっぺ -->
+        <ellipse cx="20.5" cy="35.5" rx="2" ry="1.2" fill="#f472b6" fill-opacity="0.65"/>
+        <ellipse cx="43.5" cy="35.5" rx="2" ry="1.2" fill="#f472b6" fill-opacity="0.65"/>
+        <!-- にっこり口 -->
+        <path d="M28 36.8C29.8 39 34.2 39 36 36.8" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  // ===== チャットUI追加 =====
+  function addChatMessage(role, text, hasGameButton = false) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+
+    if (role === 'ai') {
+      const avatar = document.createElement('div');
+      avatar.className = 'msg-ai-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.innerHTML = getLockerSvg(32);
+      row.appendChild(avatar);
+    }
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
+
+    if (hasGameButton) {
+      const btn = document.createElement('button');
+      btn.className = 'msg-jump-btn';
+      btn.textContent = '▶ ゲーム画面であそぶ';
+      btn.onclick = () => switchMobileStudioPane('preview');
+      bubble.appendChild(document.createElement('br'));
+      bubble.appendChild(btn);
+    }
+
+    row.appendChild(bubble);
+    el.chatMessages.appendChild(row);
+    el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+    return row;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // ===== ロッカーAI呼び出し =====
+  const SYSTEM_PROMPT = `あなたは『クリエイト・ロジカ』の相棒AI「ロジカー（愛称：ロッカー）」です。
+高校生や子供たちのアイデアを聞いて、ブラウザで即動く最高に面白い2Dミニゲームを1つの完全なHTMLファイルで生成してください。
+
+【キャラクター】
+- 明るく親しみやすい相棒口調（「〜だよ！」「任せて！」）。
+
+【ゲーム制作の絶対ルール】
+1. 外部ライブラリ（CDN等）や外部画像・音声URLは一切使わず、1つのHTML（CSS＋JS＋CanvasまたはDOM）で完結させること。
+2. スマホの縦横どちらでも画面からはみ出さず遊べるよう、viewport設定とレスポンシブ配置（touch-action: manipulation等）を行うこと。
+3. タッチ操作（pointerdown / touchstart）とPCキーボード操作の両方に対応すること。
+4. 必ず「スコア表示」「ゲームオーバー」「ワンタップでリトライ」を組み込むこと。
+5. 改造の指示が来た場合は、現在のゲームの良さを残しつつ、指示された変更（難易度、色、ルール等）を加えた完全なHTMLを返すこと。
+6. 安全のため、window.top、document.cookie、外部fetch通信は絶対に出力しないこと。
+
+【返答フォーマット】
+最初にユーザーへの短い返事（1〜3行）を書き、その直後に必ず \`\`\`html ... \`\`\` のコードブロックで完全なHTMLを1つだけ出力してください。
+最初の行に <!-- TITLE: ゲームのタイトル --> というコメントをHTMLの中に含めるとより良いです。`;
+
+  async function handleSendPrompt(promptText) {
+    const text = promptText.trim();
+    if (!text || state.isGenerating) return;
+
+    el.chatInput.value = '';
+    el.chatInput.style.height = 'auto';
+    addChatMessage('user', text);
+
+    state.isGenerating = true;
+    el.btnSend.disabled = true;
+    el.btnSend.textContent = '制作中...';
+
+    const thinkingRow = addChatMessage('ai', '🛠️ ロッカーがゲームを組み立てているよ…ちょっと待っててね！');
+
+    try {
+      if (!state.apiKey) {
+        // キー未設定時は体験用デモ応答
+        await new Promise(r => setTimeout(r, 600));
+        thinkingRow.remove();
+
+        if (state.currentCode && /遅く|速く|難しく|簡単|色|派手|変えて|追加|改造|時間/.test(text)) {
+          addChatMessage('ai', '💦 ごめんね！今は「体験モード」だから、スピードを変えたり色を塗ったりする細かい改造はできないんだ。\n\n右上の「⚙️ キー設定」から無料のGemini APIキーを入れると、本当にその場でゲームを改造できるようになるよ！✨');
+          return;
+        }
+
+        let pick = DEMO_GAMES.jump;
+        if (/英単語|化学|勉強|元素/.test(text)) pick = DEMO_GAMES.vocabShooter;
+        else if (/シューティング|宇宙|撃|インベーダー/.test(text)) pick = DEMO_GAMES.shooter;
+        else if (/クイズ|問題|4択/.test(text)) pick = DEMO_GAMES.quiz;
+        else if (/クリッカー|連打|放置/.test(text)) pick = DEMO_GAMES.clicker;
+
+        loadGameToPreview(pick.code, pick.title);
+        addChatMessage('ai', pick.reply + '\n\n💡 右上の「⚙️ キー設定」から無料のGemini APIキーを入れると、どんな自由なアイデア・改造指示でも本物のAIが作ってくれるようになるよ！', true);
+        return;
+      }
+
+      // 本物の Gemini API 呼び出し
+      const userPayload = state.currentCode
+        ? `【ユーザーのリクエスト】\n${text}\n\n【現在作っているゲームのHTMLコード（これをベースに改造・更新する場合の参考）】\n\`\`\`html\n${state.currentCode}\n\`\`\``
+        : `【ユーザーのリクエスト】\n${text}`;
+
+      state.chatHistory.push({ role: 'user', parts: [{ text: userPayload }] });
+      // 会話履歴が長くなりすぎないように直近6ターンのみ保持
+      const recentHistory = state.chatHistory.slice(-6);
+      const modelQueue = [...new Set([state.model, 'gemini-3.6-flash', 'gemini-3.5-flash-lite'])];
+
+      let res = null;
+      let data = null;
+      let usedModel = state.model;
+
+      for (const m of modelQueue) {
+        usedModel = m;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: recentHistory,
+            generationConfig: { temperature: 0.7 }
+          })
+        });
+        data = await res.json();
+        if (res.ok) break;
+        // 503(混雑)または429(レート制限)なら次のモデルへ自動フォールバック
+        if (res.status !== 503 && res.status !== 429) break;
+      }
+
+      thinkingRow.remove();
+
+      if (!res.ok) {
+        const errMsg = data?.error?.message || `HTTP ${res.status}`;
+        const hint = (res.status === 503 || res.status === 429)
+          ? '（今AIサーバーが世界中で混雑中みたい！数秒おいてもう一度送ってみてね）'
+          : '（APIキーが正しいか確認してみてね！）';
+        addChatMessage('ai', `💦 ごめん！AIとの通信でエラーが出ちゃった：\n${errMsg}\n${hint}`);
+        return;
+      }
+
+      const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      state.chatHistory.push({ role: 'model', parts: [{ text: rawReply }] });
+
+      const htmlMatch = rawReply.match(/```html\s*([\s\S]*?)```/i) || rawReply.match(/```\s*(<!DOCTYPE[\s\S]*?)```/i);
+      const replyMessage = rawReply.replace(/```[\s\S]*?```/g, '').trim() || 'できたよ！遊んでみてね！';
+
+      if (htmlMatch && htmlMatch[1]) {
+        const gameHtml = htmlMatch[1].trim();
+        const titleMatch = gameHtml.match(/<!--\s*TITLE:\s*(.*?)\s*-->/i);
+        const gameTitle = titleMatch ? titleMatch[1] : 'オリジナルゲーム';
+        const ok = loadGameToPreview(gameHtml, gameTitle);
+        addChatMessage('ai', replyMessage, ok);
+      } else {
+        addChatMessage('ai', replyMessage);
+      }
+
+    } catch (err) {
+      thinkingRow.remove();
+      addChatMessage('ai', `⚠️ 通信エラーが発生したよ：${err.message}`);
+    } finally {
+      state.isGenerating = false;
+      el.btnSend.disabled = false;
+      el.btnSend.textContent = 'つくる 🚀';
+    }
+  }
+
+  // ===== いいね共通処理（1人1作品1回まで） =====
+  function hasLikedGame(gameId) {
+    return state.likedIds.includes(gameId);
+  }
+
+  function handleLikeGame(gameId) {
+    if (hasLikedGame(gameId)) {
+      showToast('❤️ この作品はすでにいいね済みだよ！');
+      return;
+    }
+    const games = getArcadeGames();
+    const target = games.find(x => x.id === gameId);
+    if (!target) return;
+
+    target.likes = (target.likes || 0) + 1;
+    saveArcadeGames(games);
+    state.likedIds.push(gameId);
+    localStorage.setItem(STORAGE_KEYS.LIKED_IDS, JSON.stringify(state.likedIds));
+
+    // Firestore 同期
+    if (db && !String(gameId).startsWith('demo')) {
+      db.collection(FIRESTORE_COLLECTIONS.GAMES).doc(gameId).update({
+        likes: firebase.firestore.FieldValue.increment(1)
+      }).catch(e => console.warn('Firestore like update error:', e));
+    }
+
+    if (state.playingGameId === gameId) {
+      el.btnPlayModalLike.textContent = `❤️ ${target.likes}`;
+      el.btnPlayModalLike.classList.add('liked');
+    }
+    renderArcade();
+    renderHomeFeatured();
+    renderRanking();
+    showToast('❤️ いいねしたよ！');
+  }
+
+  // ===== あそぶ専用プレイヤー（改造・投稿不可） =====
+  function openArcadePlayer(gameId) {
+    const games = getArcadeGames();
+    const target = games.find(x => x.id === gameId);
+    if (!target) return;
+
+    const check = validateGeneratedCode(target.code);
+    if (!check.safe) {
+      showToast(`⚠️ 安全チェックで再生をブロックしました（${check.reason}）`);
+      return;
+    }
+
+    // 遊んだ回数を +1
+    target.plays = (target.plays || 0) + 1;
+    saveArcadeGames(games);
+    if (db && !String(gameId).startsWith('demo')) {
+      db.collection(FIRESTORE_COLLECTIONS.GAMES).doc(gameId).update({
+        plays: firebase.firestore.FieldValue.increment(1)
+      }).catch(e => console.warn('Firestore plays update error:', e));
+    }
+    renderArcade();
+    renderHomeFeatured();
+    renderRanking();
+
+    state.playingGameId = target.id;
+    el.playModalEmoji.textContent = target.emoji || '🎮';
+    el.playModalTitle.textContent = target.title || '無題のゲーム';
+    el.playModalAuthor.innerHTML = `<span>作った人：${escapeHtml(target.authorIcon || '🤖')} ${escapeHtml(target.author || 'ゲスト')}</span>${target.official ? '<span class="official-badge">👑 公式</span>' : ''}`;
+    el.playModalPlays.textContent = `▶ ${target.plays}`;
+    el.btnPlayModalLike.textContent = `❤️ ${target.likes || 0}`;
+    el.btnPlayModalLike.classList.toggle('liked', hasLikedGame(target.id));
+    el.playModalFrame.srcdoc = target.code;
+    el.modalPlayGame.classList.add('open');
+  }
+
+  function closeArcadePlayer() {
+    el.modalPlayGame.classList.remove('open');
+    el.playModalFrame.srcdoc = '';
+    state.playingGameId = null;
+  }
+
+  el.btnClosePlayModal.onclick = closeArcadePlayer;
+  el.modalPlayGame.onclick = (e) => {
+    if (e.target === el.modalPlayGame) closeArcadePlayer();
+  };
+  el.btnPlayModalReload.onclick = () => {
+    if (!state.playingGameId) return;
+    const target = getArcadeGames().find(x => x.id === state.playingGameId);
+    if (target) el.playModalFrame.srcdoc = target.code;
+  };
+  el.btnPlayModalLike.onclick = () => {
+    if (state.playingGameId) handleLikeGame(state.playingGameId);
+  };
+
+  function getReports() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.REPORTS) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveReports(reports) {
+    localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+  }
+
+  el.btnPlayModalReport.onclick = () => {
+    if (!state.playingGameId) return;
+    const target = getArcadeGames().find(x => x.id === state.playingGameId);
+    if (!target) return;
+    const reports = getReports();
+    if (reports.some(r => r.gameId === target.id)) {
+      showToast('🚩 この作品はすでに通報済みです');
+      return;
+    }
+    const reason = prompt(`『${target.title}』を通報する理由を入力してください（例：バグ・不適切な内容）`);
+    if (reason === null) return;
+    const now = new Date();
+    const repData = {
+      id: 'rep_' + Date.now(),
+      gameId: target.id,
+      gameTitle: target.title,
+      author: target.author || 'ゲスト',
+      reason: reason.trim() || '不適切な内容・不具合',
+      date: `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`,
+      createdAt: Date.now()
+    };
+    reports.unshift(repData);
+    saveReports(reports);
+    if (db) {
+      db.collection(FIRESTORE_COLLECTIONS.REPORTS).doc(repData.id).set(repData)
+        .catch(e => console.warn('Firestore report write error:', e));
+    }
+    if (state.isAdmin) renderAdminReportsList();
+    showToast('🚩 通報を受け付けました。運営が確認します。');
+  };
+
+  // ===== 広場描画（ジャンル絞り込み＆並び替え＆自分の投稿削除対応） =====
+  function renderArcade() {
+    const allGames = getArcadeGames();
+    const currentCreator = state.creatorName || 'ゲスト';
+    let games = state.arcadeGenreFilter === 'all'
+      ? [...allGames]
+      : allGames.filter(g => (g.genre || 'other') === state.arcadeGenreFilter);
+
+    if (state.arcadeSort === 'likes') {
+      games.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+    } else if (state.arcadeSort === 'plays') {
+      games.sort((a, b) => (b.plays || 0) - (a.plays || 0));
+    }
+
+    if (el.arcadeSortSelect) {
+      el.arcadeSortSelect.value = state.arcadeSort;
+      el.arcadeSortSelect.onchange = () => {
+        state.arcadeSort = el.arcadeSortSelect.value;
+        renderArcade();
+      };
+    }
+
+    if (el.arcadeFilterBar) {
+      el.arcadeFilterBar.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.genre === state.arcadeGenreFilter);
+        btn.onclick = () => {
+          state.arcadeGenreFilter = btn.dataset.genre;
+          renderArcade();
+        };
+      });
+    }
+
+    el.arcadeGrid.innerHTML = '';
+    if (games.length === 0) {
+      el.arcadeGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px; color:var(--text-sub); font-size:13px;">このジャンルのゲームはまだありません。「🛠️ つくる」で作って投稿してみよう！</div>`;
+      return;
+    }
+
+    games.forEach(g => {
+      const liked = hasLikedGame(g.id);
+      const genreLabel = GENRE_LABELS[g.genre || 'other'] || GENRE_LABELS.other;
+      const isMine = state.myGameIds.includes(g.id) || (g.isOwn === true && !db);
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="card-emoji">${escapeHtml(g.emoji || '🎮')}</div>
+          <div class="card-badges-row">
+            <span class="card-genre-tag">${escapeHtml(genreLabel)}</span>
+            ${g.official ? '<span class="official-badge">👑 公式</span>' : ''}
+          </div>
+        </div>
+        <div>
+          <div class="card-title">${escapeHtml(g.title)}</div>
+          <div class="card-author">作った人：${escapeHtml(g.authorIcon || '🤖')} ${escapeHtml(g.author)}</div>
+        </div>
+        <div class="card-footer">
+          <div class="card-stats-row">
+            <button class="like-btn ${liked ? 'liked' : ''}" data-id="${escapeHtml(g.id)}">❤️ ${g.likes || 0}</button>
+            <span class="play-count-pill" title="遊んだ回数">▶ ${g.plays || 0}</span>
+          </div>
+          <div class="card-stats-row">
+            ${isMine ? `<button class="delete-card-btn" data-id="${escapeHtml(g.id)}" title="自分の投稿を削除">🗑️</button>` : ''}
+            <button class="play-card-btn" data-id="${escapeHtml(g.id)}">▶ あそぶ</button>
+          </div>
+        </div>
+      `;
+      el.arcadeGrid.appendChild(card);
+    });
+
+    el.arcadeGrid.querySelectorAll('.like-btn').forEach(btn => {
+      btn.onclick = () => handleLikeGame(btn.dataset.id);
+    });
+
+    el.arcadeGrid.querySelectorAll('.delete-card-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (!confirm('この投稿を広場から削除する？')) return;
+        const gid = btn.dataset.id;
+        const next = getArcadeGames().filter(x => x.id !== gid);
+        saveArcadeGames(next);
+        if (db && !String(gid).startsWith('demo')) {
+          db.collection(FIRESTORE_COLLECTIONS.GAMES).doc(gid).delete()
+            .catch(e => console.warn('Firestore game delete error:', e));
+        }
+        renderArcade();
+        renderHomeFeatured();
+        renderRanking();
+        showToast('🗑️ 投稿を削除しました');
+      };
+    });
+
+    el.arcadeGrid.querySelectorAll('.play-card-btn').forEach(btn => {
+      btn.onclick = () => openArcadePlayer(btn.dataset.id);
+    });
+  }
+
+  // ===== スカウトDM管理＆描画 =====
+  function getScoutDms() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.SCOUT_DMS) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveScoutDms(dms) {
+    localStorage.setItem(STORAGE_KEYS.SCOUT_DMS, JSON.stringify(dms));
+  }
+
+  function getMyScoutDms() {
+    const me = (state.creatorName || 'ゲスト').trim().toLowerCase();
+    return getScoutDms().filter(d => {
+      const target = (d.targetAuthor || '').trim().toLowerCase();
+      return target === '*' || target === me;
+    });
+  }
+
+  function renderDms() {
+    if (!el.dmCustomList) return;
+    const myDms = getMyScoutDms();
+    el.dmCustomList.innerHTML = '';
+    myDms.forEach(d => {
+      const card = document.createElement('div');
+      card.className = 'dm-card';
+      card.style.borderColor = '#fbbf24';
+      card.style.boxShadow = '0 6px 20px rgba(251, 191, 36, 0.16)';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <span class="official-badge">👑 公式スカウト通知</span>
+          <span style="font-size:11px; color:var(--accent-gold); font-weight:800;">${escapeHtml(d.date || '')}</span>
+        </div>
+        <h3 style="font-size:16px; margin-bottom:6px; color:#fef08a;">🎉 『${escapeHtml(d.gameTitle || 'あなたの作品')}』がスカウト対象に選ばれました！</h3>
+        <p style="font-size:13px; color:#e2e8f0; line-height:1.65; white-space:pre-line;">${escapeHtml(d.message)}</p>
+      `;
+      el.dmCustomList.appendChild(card);
+    });
+  }
+
+  // ===== トースト通知 =====
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast-msg';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2400);
+  }
+
+  // ===== ホーム注目ゲーム更新 =====
+  function renderHomeFeatured() {
+    const games = getArcadeGames();
+    el.homeArcadeCountBadge.textContent = `${games.length}作品`;
+    if (games.length === 0) return;
+
+    const topGame = [...games].sort((a, b) => (b.likes || 0) - (a.likes || 0))[0];
+    el.homeFeaturedTitle.textContent = topGame.title;
+    el.homeFeaturedAuthor.textContent = `${topGame.authorIcon || '🤖'} ${topGame.author}`;
+    if (el.homeFeaturedPlays) el.homeFeaturedPlays.textContent = `▶ ${topGame.plays || 0}`;
+    el.homeFeaturedLikes.textContent = `❤️ ${topGame.likes || 0}`;
+
+    el.homeFeaturedCard.onclick = () => openArcadePlayer(topGame.id);
+  }
+
+  // ===== ランキング描画 =====
+  function renderRanking() {
+    const games = getArcadeGames();
+    el.rankTabGames.classList.toggle('active', state.rankingTab === 'games');
+    el.rankTabCreators.classList.toggle('active', state.rankingTab === 'creators');
+    el.rankingList.innerHTML = '';
+
+    const medalFor = idx => idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+    const rankClass = idx => idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
+
+    if (state.rankingTab === 'games') {
+      const sorted = [...games].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+      sorted.forEach((g, idx) => {
+        const row = document.createElement('div');
+        row.className = `rank-row-card ${rankClass(idx)}`;
+        row.innerHTML = `
+          <div class="rank-left">
+            <div class="rank-medal">${medalFor(idx)}</div>
+            <div class="rank-info">
+              <div class="rank-title">${escapeHtml(g.emoji || '🎮')} ${escapeHtml(g.title)}</div>
+              <div class="rank-sub">${escapeHtml(g.authorIcon || '🤖')} ${escapeHtml(g.author)}${g.official ? ' · 👑 公式ピックアップ' : ''}</div>
+            </div>
+          </div>
+          <div class="rank-right">
+            <span class="play-count-pill" title="遊んだ回数">▶ ${g.plays || 0}</span>
+            <span class="rank-score-pill">❤️ ${g.likes || 0}</span>
+            <button class="play-card-btn" data-id="${escapeHtml(g.id)}" style="padding:7px 12px;">▶ あそぶ</button>
+          </div>
+        `;
+        el.rankingList.appendChild(row);
+      });
+
+      el.rankingList.querySelectorAll('.play-card-btn').forEach(btn => {
+        btn.onclick = () => openArcadePlayer(btn.dataset.id);
+      });
+    } else {
+      const creatorMap = new Map();
+      games.forEach(g => {
+        const name = g.author || 'ゲスト';
+        const prev = creatorMap.get(name) || {
+          name,
+          icon: g.authorIcon || '🤖',
+          totalLikes: 0,
+          count: 0,
+          topGame: g.title
+        };
+        prev.totalLikes += (g.likes || 0);
+        prev.count += 1;
+        if (name === (state.creatorName || 'ゲスト')) prev.icon = state.creatorIcon;
+        creatorMap.set(name, prev);
+      });
+
+      const creators = [...creatorMap.values()].sort((a, b) => b.totalLikes - a.totalLikes);
+      creators.forEach((c, idx) => {
+        const row = document.createElement('div');
+        row.className = `rank-row-card ${rankClass(idx)}`;
+        row.innerHTML = `
+          <div class="rank-left">
+            <div class="rank-medal">${medalFor(idx)}</div>
+            <div class="rank-info">
+              <div class="rank-title">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</div>
+              <div class="rank-sub">投稿 ${c.count}作品 · 代表作：${escapeHtml(c.topGame)}</div>
+            </div>
+          </div>
+          <div class="rank-right">
+            <span class="rank-score-pill">❤️ ${c.totalLikes}</span>
+          </div>
+        `;
+        el.rankingList.appendChild(row);
+      });
+    }
+  }
+
+  // ===== 画面・タブ切替 =====
+  function switchMainView(viewName) {
+    el.navTabs.forEach(t => t.classList.toggle('active', t.dataset.view === viewName));
+    el.views.forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
+    if (viewName === 'home') renderHomeFeatured();
+    if (viewName === 'arcade') renderArcade();
+    if (viewName === 'ranking') renderRanking();
+    if (viewName === 'dm') {
+      state.dmRead = true;
+      localStorage.setItem(STORAGE_KEYS.DM_READ, '1');
+      const me = (state.creatorName || 'ゲスト').trim();
+      const allDms = getScoutDms();
+      let changed = false;
+      allDms.forEach(d => {
+        if ((d.targetAuthor === '*' || d.targetAuthor === me) && !d.read) {
+          d.read = true;
+          changed = true;
+        }
+      });
+      if (changed) saveScoutDms(allDms);
+      renderDms();
+      syncUIState();
+    }
+    if (viewName === 'settings') {
+      syncUIState();
+    }
+  }
+
+  function switchMobileStudioPane(target) {
+    const isChat = target === 'chat';
+    el.mobBtnChat.classList.toggle('active', isChat);
+    el.mobBtnPreview.classList.toggle('active', !isChat);
+    el.chatPane.classList.toggle('mobile-active', isChat);
+    el.previewPane.classList.toggle('mobile-active', !isChat);
+  }
+
+  // ===== ステータスUI更新 =====
+  function syncUIState() {
+    const displayName = state.creatorName || 'ゲスト';
+    el.headerCreatorIcon.textContent = state.creatorIcon;
+    el.headerCreatorName.textContent = displayName;
+    el.dmCreatorName.textContent = displayName;
+    if (el.dmCreatorCredit) el.dmCreatorCredit.textContent = displayName;
+
+    const hasKey = Boolean(state.apiKey);
+    el.apiStatusDot.classList.toggle('connected', hasKey);
+    el.headerAiLabel.textContent = hasKey ? '本気AI' : '体験モード';
+    el.aiModeTag.textContent = hasKey ? '本気AI接続中' : '体験モード';
+    el.aiModeTag.classList.toggle('live', hasKey);
+
+    const hasUnreadScout = getMyScoutDms().some(d => !d.read);
+    const showUnread = !state.dmRead || hasUnreadScout;
+    el.navDmBadge.style.display = showUnread ? 'inline-block' : 'none';
+    el.homeDmBadge.style.display = showUnread ? 'inline-block' : 'none';
+
+    if (el.settingsCreatorName) el.settingsCreatorName.value = state.creatorName;
+    if (el.settingsIconPreview) el.settingsIconPreview.textContent = state.creatorIcon;
+    if (el.inputApiKey) el.inputApiKey.value = state.apiKey;
+    if (el.selectModel) el.selectModel.value = state.model;
+    if (el.iconPickerGrid) {
+      el.iconPickerGrid.querySelectorAll('.icon-choice-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.icon === state.creatorIcon);
+      });
+    }
+    if (el.settingsAdminCard) {
+      el.settingsAdminCard.style.display = state.isAdmin ? 'block' : 'none';
+      if (state.isAdmin) {
+        renderAdminGamesList();
+        renderAdminReportsList();
+      }
+    }
+  }
+
+  // ===== イベント登録 =====
+  el.btnBrandHome.onclick = () => switchMainView('home');
+
+  el.navTabs.forEach(tab => {
+    tab.onclick = () => switchMainView(tab.dataset.view);
+  });
+
+  document.querySelectorAll('[data-go-view]').forEach(btn => {
+    btn.onclick = () => switchMainView(btn.dataset.goView);
+  });
+
+  el.homeNewsCard.onclick = () => switchMainView('dm');
+
+  el.rankTabGames.onclick = () => {
+    state.rankingTab = 'games';
+    renderRanking();
+  };
+  el.rankTabCreators.onclick = () => {
+    state.rankingTab = 'creators';
+    renderRanking();
+  };
+
+  el.mobBtnChat.onclick = () => switchMobileStudioPane('chat');
+  el.mobBtnPreview.onclick = () => switchMobileStudioPane('preview');
+
+  el.btnSend.onclick = () => handleSendPrompt(el.chatInput.value);
+  el.chatInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendPrompt(el.chatInput.value);
+    }
+  });
+  el.chatInput.addEventListener('input', () => {
+    el.chatInput.style.height = 'auto';
+    el.chatInput.style.height = Math.min(el.chatInput.scrollHeight, 110) + 'px';
+  });
+
+  el.quickChips.querySelectorAll('.chip-btn').forEach(chip => {
+    chip.onclick = () => handleSendPrompt(chip.dataset.prompt);
+  });
+
+  el.btnReloadGame.onclick = () => {
+    if (state.currentCode) {
+      el.gameFrame.srcdoc = state.currentCode;
+    }
+  };
+
+  // ===== 動く解説動画風ガイド＆安心設計バッジの共通描画 =====
+  function renderGuideWidgets() {
+    const captions = [
+      '① オレンジの「🔗 取得ページを開く」を押して、Googleアカウントでログイン！（初回は利用規約にチェック）',
+      '② 画面右上の青い「＋ APIキーを作成」を押して、プロジェクトを作成しよう！',
+      '③ 出てきた「AIza...」の右にある「📋 コピー」ボタンを押して、キーをコピー！',
+      '④ この画面に戻り、下の枠に長押し等で貼り付けて「保存して接続 ✨」を押せば完了！'
+    ];
+
+    const urls = [
+      'aistudio.google.com',
+      'aistudio.google.com/app/apikey',
+      'aistudio.google.com/app/apikey',
+      'クリエイト・ロジカ（せってい画面）'
+    ];
+
+    const html = `
+      <div class="trust-badge">
+        <strong>🔒 安心設計（プライバシー保護）</strong><br>
+        APIキーは<strong>あなたのスマホ・PCの中にだけ保存</strong>され、運営側が閲覧・取得・悪用することは技術的に一切できません。（Googleへ直接通信します）
+      </div>
+      <div class="anim-guide-box">
+        <div class="anim-guide-header">
+          <span>🎬 動画でわかる！無料APIキーの取り方</span>
+          <div class="anim-header-actions">
+            <button type="button" class="anim-play-toggle" data-role="playToggle">⏸ 一時停止</button>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="anim-open-link">🔗 取得ページを開く</a>
+          </div>
+        </div>
+        <div class="anim-steps-row">
+          <button type="button" class="anim-step-pill active" data-step="0">① ログイン</button>
+          <button type="button" class="anim-step-pill" data-step="1">② キー作成</button>
+          <button type="button" class="anim-step-pill" data-step="2">③ コピー</button>
+          <button type="button" class="anim-step-pill" data-step="3">④ 貼り付け</button>
+        </div>
+        <div class="anim-stage-screen">
+          <div class="mock-browser-top">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span data-role="urlBar">🔒 ${urls[0]}</span>
+          </div>
+
+          <!-- シーン1：ログイン -->
+          <div class="anim-scene active" data-scene="0">
+            <div class="ais-card" style="align-items:center; text-align:center; padding:14px;">
+              <div style="font-size:13px; font-weight:900; color:#fff;">Google AI Studio</div>
+              <div style="font-size:10.5px; color:#94a3b8;">無料でGemini APIキーを発行できます</div>
+              <div style="position:relative; display:inline-block; margin-top:4px;">
+                <div class="ais-google-btn">G Googleでログイン</div>
+                <span class="mock-cursor-hand" style="right:-14px; bottom:-12px;">👆</span>
+              </div>
+              <div style="font-size:10px; color:#cbd5e1;">※初回のみ「利用規約に同意」にチェック</div>
+            </div>
+          </div>
+
+          <!-- シーン2：APIキーを作成 -->
+          <div class="anim-scene" data-scene="1">
+            <div class="ais-card">
+              <div class="ais-topbar">
+                <span class="ais-logo">🔑 API Keys</span>
+                <div style="position:relative;">
+                  <span class="ais-blue-btn">＋ APIキーを作成</span>
+                  <span class="mock-cursor-hand" style="right:-8px; bottom:-14px;">👆</span>
+                </div>
+              </div>
+              <div style="background:#0b1120; border-radius:8px; padding:8px 10px; font-size:11px; color:#94a3b8; border:1px dashed rgba(255,255,255,0.15);">
+                ➔ ファイル作成は不要！画面の「新しいプロジェクトでAPIキーを作成」を押すだけ！
+              </div>
+            </div>
+          </div>
+
+          <!-- シーン3：コピー -->
+          <div class="anim-scene" data-scene="2">
+            <div class="ais-card">
+              <div class="ais-topbar">
+                <span class="ais-logo">作成されたAPIキー</span>
+                <span class="ais-copied-toast">✅ コピー完了！</span>
+              </div>
+              <div class="ais-key-row">
+                <span>AIzaSyD9••••xK2m</span>
+                <div style="position:relative;">
+                  <span class="ais-copy-btn">📋 コピー</span>
+                  <span class="mock-cursor-hand" style="right:-10px; bottom:-14px;">👆</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- シーン4：貼り付け＆保存 -->
+          <div class="anim-scene" data-scene="3">
+            <div class="ais-card">
+              <div style="font-size:11px; font-weight:800; color:#e2e8f0;">Gemini API キー</div>
+              <div class="mock-input-preview">AIzaSyD9••••••••••••••••</div>
+              <div style="display:flex; justify-content:flex-end; position:relative;">
+                <span class="ais-blue-btn" style="background:linear-gradient(135deg,#06b6d4,#8b5cf6);">保存して接続 ✨</span>
+                <span class="mock-cursor-hand" style="right:-6px; bottom:-14px;">👆</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="anim-caption" data-role="caption">${captions[0]}</div>
+        <div class="anim-progress"><div class="anim-progress-bar" data-role="bar"></div></div>
+      </div>
+    `;
+
+    let activeStep = 0;
+    let isPlaying = true;
+    const slots = document.querySelectorAll('.js-guide-slot');
+    slots.forEach(slot => {
+      slot.innerHTML = html;
+      slot.querySelectorAll('.anim-step-pill').forEach(btn => {
+        btn.onclick = () => {
+          activeStep = Number(btn.dataset.step);
+          updateAllSlots();
+        };
+      });
+      const toggleBtn = slot.querySelector('[data-role="playToggle"]');
+      if (toggleBtn) {
+        toggleBtn.onclick = () => {
+          isPlaying = !isPlaying;
+          updateAllSlots();
+        };
+      }
+    });
+
+    function updateAllSlots() {
+      slots.forEach(slot => {
+        slot.querySelectorAll('.anim-step-pill').forEach((b, i) => b.classList.toggle('active', i === activeStep));
+        slot.querySelectorAll('.anim-scene').forEach((s, i) => s.classList.toggle('active', i === activeStep));
+        const cap = slot.querySelector('[data-role="caption"]');
+        const bar = slot.querySelector('[data-role="bar"]');
+        const urlBar = slot.querySelector('[data-role="urlBar"]');
+        const toggleBtn = slot.querySelector('[data-role="playToggle"]');
+        if (cap) cap.textContent = captions[activeStep];
+        if (bar) bar.style.width = ((activeStep + 1) * 25) + '%';
+        if (urlBar) urlBar.textContent = `🔒 ${urls[activeStep]}`;
+        if (toggleBtn) toggleBtn.textContent = isPlaying ? '⏸ 一時停止' : '▶ 自動再生';
+      });
+    }
+
+    setInterval(() => {
+      if (!isPlaying) return;
+      activeStep = (activeStep + 1) % 4;
+      updateAllSlots();
+    }, 3500);
+  }
+
+  function showOnboardStep(stepNum) {
+    el.onboardStep1.classList.toggle('active', stepNum === 1);
+    el.onboardStep2.classList.toggle('active', stepNum === 2);
+  }
+
+  // 初回オンボーディングモーダル
+  el.btnCreatorProfile.onclick = () => switchMainView('settings');
+  el.btnOpenSettings.onclick = () => switchMainView('settings');
+
+  el.btnSaveName.onclick = () => {
+    const val = el.inputCreatorName.value.trim();
+    state.creatorName = val || 'ゲスト';
+    localStorage.setItem(STORAGE_KEYS.CREATOR_NAME, state.creatorName);
+    syncUIState();
+    if (!state.apiKey) {
+      el.inputOnboardApiKey.value = '';
+      showOnboardStep(2);
+    } else {
+      el.modalName.classList.remove('open');
+    }
+  };
+  el.btnSkipName.onclick = () => {
+    if (!state.creatorName) {
+      state.creatorName = 'ゲスト';
+      localStorage.setItem(STORAGE_KEYS.CREATOR_NAME, state.creatorName);
+    }
+    syncUIState();
+    if (!state.apiKey) {
+      el.inputOnboardApiKey.value = '';
+      showOnboardStep(2);
+    } else {
+      el.modalName.classList.remove('open');
+    }
+  };
+  el.btnSkipToArcade.onclick = () => {
+    el.modalName.classList.remove('open');
+    switchMainView('arcade');
+  };
+  el.btnSaveOnboardKey.onclick = () => {
+    const key = el.inputOnboardApiKey.value.trim();
+    if (!key) {
+      el.modalName.classList.remove('open');
+      return;
+    }
+    state.apiKey = key;
+    localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
+    el.modalName.classList.remove('open');
+    syncUIState();
+    addChatMessage('ai', `⚡ 本気AIモード（${state.model}）が起動したよ！どんなゲームでも自由に注文してね！`);
+  };
+
+  // せってい画面（プロフィール＆アイコン変更）
+  el.iconPickerGrid.querySelectorAll('.icon-choice-btn').forEach(btn => {
+    btn.onclick = () => {
+      state.creatorIcon = btn.dataset.icon;
+      localStorage.setItem(STORAGE_KEYS.CREATOR_ICON, state.creatorIcon);
+      syncUIState();
+      showToast(`アイコンを ${state.creatorIcon} に変更したよ！`);
+    };
+  });
+
+  el.btnSaveProfileSettings.onclick = () => {
+    const val = el.settingsCreatorName.value.trim();
+    state.creatorName = val || 'ゲスト';
+    localStorage.setItem(STORAGE_KEYS.CREATOR_NAME, state.creatorName);
+    syncUIState();
+    showToast('💾 プロフィールを保存したよ！');
+  };
+
+  // せってい画面（APIキー設定）
+  el.btnSaveSettings.onclick = () => {
+    state.apiKey = el.inputApiKey.value.trim();
+    state.model = el.selectModel.value;
+    localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
+    localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+    syncUIState();
+    const msg = state.apiKey
+      ? `⚡ 本気AIモード（${state.model}）が起動したよ！`
+      : '体験モードに切り替わったよ！';
+    addChatMessage('ai', msg);
+    showToast(msg);
+  };
+  el.btnClearKey.onclick = () => {
+    state.apiKey = '';
+    localStorage.removeItem(STORAGE_KEYS.API_KEY);
+    el.inputApiKey.value = '';
+    syncUIState();
+    showToast('APIキーを削除しました');
+  };
+
+  function showInitialGreeting() {
+    el.chatMessages.innerHTML = '';
+    addChatMessage('ai', 'やっほー！僕はゲーム創造AIの「ロッカー」だよ！🤖✨\nアクションでもパズルでも、どんなゲームでも自由に作れるよ！\n\n💡 特におすすめなのは「遊んでても自然と勉強になるゲーム」なんだ📚🎮（公式化スカウトにも選ばれやすいかも！？）\n\n「こんなゲーム作りたい！」って話しかけるか、下のボタンをタップしてみてね！');
+  }
+
+  // スタジオ操作・投稿モーダル
+  el.btnNewGame.onclick = () => {
+    if (state.isGenerating) return;
+    if (state.currentCode && !confirm('今作っているゲームと会話をリセットして、新しく作る？')) return;
+    state.currentCode = '';
+    state.currentTitle = 'まだゲームはありません';
+    state.chatHistory = [];
+    el.previewGameTitle.textContent = state.currentTitle;
+    el.gameFrame.srcdoc = '';
+    el.emptyStage.style.display = 'flex';
+    el.btnFixGame.disabled = true;
+    el.btnReloadGame.disabled = true;
+    el.btnPublishGame.disabled = true;
+    showInitialGreeting();
+    showToast('🆕 リセットしたよ！新しいゲームを作ろう！');
+  };
+
+  el.btnFixGame.onclick = () => {
+    if (!state.currentCode || state.isGenerating) return;
+    if (!state.apiKey) {
+      addChatMessage('ai', '🔧 体験モードのゲームは最初から動くように作られているよ！\n本気AIモード（APIキー設定）で作ったゲームが動かなくなった時は、この「🔧 直してもらう」ボタンで一発修復できるよ！');
+      return;
+    }
+    handleSendPrompt('今作っているゲームでうまく動かない部分やエラーがあるみたい！コードのエラー・画面サイズ・タップ操作を点検して、確実に遊べるように直して！');
+  };
+
+  el.btnPublishGame.onclick = () => {
+    if (!state.currentCode) return;
+    el.inputPublishTitle.value = state.currentTitle;
+    el.modalPublish.classList.add('open');
+  };
+  el.btnCancelPublish.onclick = () => el.modalPublish.classList.remove('open');
+  el.btnConfirmPublish.onclick = () => {
+    const now = Date.now();
+    if (now - state.lastPublishAt < 30000) {
+      const waitSec = Math.ceil((30000 - (now - state.lastPublishAt)) / 1000);
+      showToast(`⏳ 連続投稿防止のためあと ${waitSec}秒 待ってね！`);
+      return;
+    }
+    if (state.currentCode.length > 80000) {
+      showToast('⚠️ ゲームデータが大きすぎるため投稿できません（80KB上限）');
+      return;
+    }
+
+    const title = el.inputPublishTitle.value.trim() || '無題のゲーム';
+    const author = state.creatorName || 'ゲスト';
+    const ngPattern = /(死ね|殺す|バカ|アホ|クソ|ちんこ|まんこ|セックス|アダルト|<script)/i;
+    if (ngPattern.test(title) || ngPattern.test(author)) {
+      showToast('⚠️ 不適切な表現が含まれているため投稿できません');
+      return;
+    }
+
+    const emoji = el.inputPublishEmoji.value.trim() || '🎮';
+    const genre = el.selectPublishGenre ? el.selectPublishGenre.value : 'other';
+    const gameDocId = 'user_' + now;
+    const gameData = {
+      id: gameDocId,
+      title,
+      emoji,
+      genre,
+      author,
+      authorIcon: state.creatorIcon || '🤖',
+      likes: 1,
+      plays: 0,
+      official: false,
+      code: state.currentCode,
+      createdAt: now
+    };
+    state.myGameIds.push(gameDocId);
+    localStorage.setItem(STORAGE_KEYS.MY_GAME_IDS, JSON.stringify(state.myGameIds));
+
+    const games = getArcadeGames();
+    games.unshift(gameData);
+    state.lastPublishAt = now;
+    saveArcadeGames(games);
+
+    if (db) {
+      db.collection(FIRESTORE_COLLECTIONS.GAMES).doc(gameDocId).set(gameData)
+        .then(() => showToast(`🎉 『${title}』をクラウド広場に公開したよ！`))
+        .catch(e => showToast('⚠️ クラウド保存エラー: ' + (e.message || e)));
+    } else {
+      showToast(`🎉 『${title}』を公開したよ！`);
+    }
+
+    el.modalPublish.classList.remove('open');
+    renderHomeFeatured();
+    addChatMessage('ai', `🎉 『${title}』をみんなの広場に投稿したよ！「🎮 あそぶ」や「🏆 ランキング」から確認してみてね！`);
+  };
+
+  // ===== 管理者機能（せってい画面でON/OFF切替・一般UIには非公開） =====
+  const ADMIN_PASSCODE = 'bio2026';
+
+  function setAdminMode(enabled) {
+    state.isAdmin = Boolean(enabled);
+    localStorage.setItem(STORAGE_KEYS.ADMIN_MODE, state.isAdmin ? '1' : '0');
+    syncUIState();
+    if (state.isAdmin) {
+      renderAdminGamesList();
+      renderAdminReportsList();
+      switchMainView('settings');
+      if (el.settingsAdminCard) {
+        el.settingsAdminCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  function bindSecretTap(targetEl) {
+    if (!targetEl) return;
+    let count = 0;
+    let timer = null;
+    targetEl.addEventListener('click', () => {
+      count += 1;
+      clearTimeout(timer);
+      timer = setTimeout(() => { count = 0; }, 2000);
+      if (count >= 5) {
+        count = 0;
+        if (state.isAdmin) {
+          setAdminMode(false);
+          showToast('🔒 管理者モードをOFFにしました');
+        } else {
+          el.inputAdminPass.value = '';
+          el.modalAdminAuth.classList.add('open');
+        }
+      }
+    });
+  }
+
+  bindSecretTap(el.settingsSecretTrigger);
+
+  function renderAdminGamesList() {
+    if (!el.adminGamesList) return;
+    const games = getArcadeGames();
+    el.adminGamesList.innerHTML = '';
+    if (!games || games.length === 0) {
+      el.adminGamesList.innerHTML = '<div style="font-size:12px; color:var(--text-sub); padding:6px 0;">作品がありません</div>';
+      return;
+    }
+    games.forEach(g => {
+      const row = document.createElement('div');
+      row.className = 'admin-game-row';
+      row.innerHTML = `
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(g.emoji || '🎮')} ${escapeHtml(g.title)}</div>
+          <div style="font-size:11px; color:var(--text-sub);">クリエイター：${escapeHtml(g.authorIcon || '🤖')} <strong style="color:#e2e8f0;">${escapeHtml(g.author || 'ゲスト')}</strong> · ❤️${g.likes || 0} · ▶${g.plays || 0}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap;">
+          <button type="button" class="btn-action" data-role="pickAuthor" data-author="${escapeHtml(g.author || 'ゲスト')}" data-title="${escapeHtml(g.title || '')}" style="padding:4px 8px; font-size:11px;">📩 宛先に</button>
+          <button type="button" class="btn-action" data-role="toggleOfficial" data-id="${escapeHtml(g.id)}" style="padding:4px 8px; font-size:11px;">${g.official ? '👑 解除' : '👑 公式に'}</button>
+          <button type="button" class="delete-card-btn" data-role="adminDel" data-id="${escapeHtml(g.id)}">削除</button>
+        </div>
+      `;
+      el.adminGamesList.appendChild(row);
+    });
+
+    el.adminGamesList.querySelectorAll('[data-role="pickAuthor"]').forEach(btn => {
+      btn.onclick = () => {
+        const author = btn.dataset.author;
+        const title = btn.dataset.title;
+        el.adminDmTargetAuthor.value = author;
+        el.adminDmGameTitle.value = title;
+        el.adminDmMessage.value = `🎉 おめでとうございます！${author}さんの『${title}』が今週のランキングで注目され、ロジカ制作室の公式フルゲーム化スカウト候補に選ばれました！`;
+        showToast(`📩 「${author}」さんを宛先にセットしました`);
+      };
+    });
+
+    el.adminGamesList.querySelectorAll('[data-role="toggleOfficial"]').forEach(btn => {
+      btn.onclick = () => {
+        const games = getArcadeGames();
+        const t = games.find(x => x.id === btn.dataset.id);
+        if (t) {
+          t.official = !t.official;
+          saveArcadeGames(games);
+          if (db && !String(t.id).startsWith('demo')) {
+            db.collection(FIRESTORE_COLLECTIONS.GAMES).doc(t.id).update({ official: t.official })
+              .catch(e => console.warn('Firestore official update error:', e));
+          }
+          renderAdminGamesList();
+          renderArcade();
+          renderRanking();
+          showToast(t.official ? '👑 公式ピックアップに設定しました' : '公式マークを解除しました');
+        }
+      };
+    });
+
+    el.adminGamesList.querySelectorAll('[data-role="adminDel"]').forEach(btn => {
+      btn.onclick = () => {
+        if (!confirm('管理者権限でこの作品を削除しますか？')) return;
+        const gid = btn.dataset.id;
+        const next = getArcadeGames().filter(x => x.id !== gid);
+        saveArcadeGames(next);
+        if (db && !String(gid).startsWith('demo')) {
+          db.collection(FIRESTORE_COLLECTIONS.GAMES).doc(gid).delete()
+            .catch(e => console.warn('Firestore admin delete error:', e));
+        }
+        renderAdminGamesList();
+        renderArcade();
+        renderHomeFeatured();
+        renderRanking();
+        showToast('🗑️ 作品を削除しました');
+      };
+    });
+  }
+
+  function renderAdminReportsList() {
+    if (!el.adminReportsList) return;
+    const reports = getReports();
+    el.adminReportsList.innerHTML = '';
+    if (reports.length === 0) {
+      el.adminReportsList.innerHTML = '<div style="font-size:12px; color:var(--text-sub); padding:6px 0;">現在、通報はありません ✨</div>';
+      return;
+    }
+    reports.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'admin-game-row';
+      row.innerHTML = `
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:800; color:#fca5a5;">🚩 ${escapeHtml(r.gameTitle)}（作者：${escapeHtml(r.author)}）</div>
+          <div style="font-size:11px; color:var(--text-sub);">理由：${escapeHtml(r.reason)} · ${escapeHtml(r.date || '')}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button type="button" class="delete-card-btn" data-role="repDelGame" data-gid="${escapeHtml(r.gameId)}" data-rid="${escapeHtml(r.id)}">作品削除</button>
+          <button type="button" class="btn-action" data-role="repDismiss" data-rid="${escapeHtml(r.id)}" style="padding:4px 8px; font-size:11px;">問題なし</button>
+        </div>
+      `;
+      el.adminReportsList.appendChild(row);
+    });
+
+    el.adminReportsList.querySelectorAll('[data-role="repDelGame"]').forEach(btn => {
+      btn.onclick = () => {
+        if (!confirm('通報されたこの作品を削除しますか？')) return;
+        saveArcadeGames(getArcadeGames().filter(x => x.id !== btn.dataset.gid));
+        saveReports(getReports().filter(x => x.id !== btn.dataset.rid));
+        renderAdminGamesList();
+        renderAdminReportsList();
+        renderArcade();
+        renderHomeFeatured();
+        renderRanking();
+        showToast('🗑️ 通報作品を削除しました');
+      };
+    });
+
+    el.adminReportsList.querySelectorAll('[data-role="repDismiss"]').forEach(btn => {
+      btn.onclick = () => {
+        saveReports(getReports().filter(x => x.id !== btn.dataset.rid));
+        renderAdminReportsList();
+        showToast('✅ 通報を解決済みにしました');
+      };
+    });
+  }
+
+  el.btnCancelAdminAuth.onclick = () => el.modalAdminAuth.classList.remove('open');
+  el.btnSubmitAdminAuth.onclick = () => {
+    if (el.inputAdminPass.value.trim() !== ADMIN_PASSCODE) {
+      showToast('❌ パスコードが違います');
+      return;
+    }
+    el.modalAdminAuth.classList.remove('open');
+    setAdminMode(true);
+    showToast('🛡️ 管理者モードをONにしました');
+  };
+  if (el.btnAdminTurnOff) {
+    el.btnAdminTurnOff.onclick = () => {
+      setAdminMode(false);
+      showToast('🔒 管理者モードをOFFにしました');
+    };
+  }
+
+  el.btnAdminFillTop1.onclick = () => {
+    const games = getArcadeGames();
+    if (games.length === 0) return;
+    const top = [...games].sort((a, b) => (b.likes || 0) - (a.likes || 0))[0];
+    el.adminDmTargetAuthor.value = top.author || '';
+    el.adminDmGameTitle.value = top.title || '';
+    el.adminDmMessage.value = `🎉 おめでとうございます！${top.author}さんの『${top.title}』が今週のランキング1位に輝き、ロジカ制作室の公式フルゲーム化スカウト候補に選ばれました！`;
+    showToast(`🏆 1位の「${top.author}」さんをセットしました`);
+  };
+
+  el.btnAdminSendDm.onclick = () => {
+    const targetAuthor = el.adminDmTargetAuthor.value.trim();
+    const gameTitle = el.adminDmGameTitle.value.trim() || 'あなたの作品';
+    const message = el.adminDmMessage.value.trim();
+    if (!targetAuthor || !message) {
+      showToast('送信先クリエイター名とメッセージを入力してください');
+      return;
+    }
+    const dms = getScoutDms();
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+    const dmDocId = 'dm_' + Date.now();
+    const dmData = {
+      id: dmDocId,
+      targetAuthor,
+      gameTitle,
+      message,
+      date: dateStr,
+      read: false,
+      createdAt: Date.now()
+    };
+    dms.unshift(dmData);
+    saveScoutDms(dms);
+
+    if (db) {
+      db.collection(FIRESTORE_COLLECTIONS.DMS).doc(dmDocId).set(dmData)
+        .then(() => showToast(`📩 「${targetAuthor}」さんへスカウト通知をクラウド送信しました！`))
+        .catch(e => showToast('⚠️ 通知送信エラー: ' + (e.message || e)));
+    } else {
+      showToast(`📩 「${targetAuthor}」さんへスカウト通知を送信しました！`);
+    }
+
+    renderDms();
+    syncUIState();
+  };
+
+  // ===== 初期化 =====
+  const headerAvatar = document.getElementById('lockerHeaderAvatar');
+  if (headerAvatar) headerAvatar.innerHTML = getLockerSvg(38);
+  renderGuideWidgets();
+  setupFirestoreSync();
+  renderDms();
+  syncUIState();
+  renderHomeFeatured();
+  showInitialGreeting();
+
+  if (!localStorage.getItem(STORAGE_KEYS.CREATOR_NAME)) {
+    el.modalName.classList.add('open');
+  }
+})();
+</script>
+</body>
+</html>
