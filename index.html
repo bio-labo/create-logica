@@ -1942,7 +1942,6 @@
     <div class="brand" id="btnBrandHome" style="cursor:pointer;" title="ホームへ戻る">
       <div class="brand-logo">🛠️</div>
       <div class="brand-title">CREATE LOGICA</div>
-      <span class="brand-badge">Prototype</span>
     </div>
 
     <nav class="nav-tabs" aria-label="メインメニュー">
@@ -2156,7 +2155,7 @@
           <div class="sub-nav-header">
             <div>
               <h2 class="section-title">🎮 みんなのゲーム広場</h2>
-              <p style="font-size:12px; color:var(--text-sub);">※プロトタイプ版：作ったゲームを投稿してこの画面でテストプレイできます（本番ではFirebaseで全国共有！）</p>
+              <p style="font-size:12px; color:var(--text-sub);">みんながAIで作ったオリジナルゲームを遊んだり「❤️ いいね」で応援できるよ！</p>
             </div>
             <button class="back-home-btn" data-go-view="home">⬅️ ホームへ</button>
           </div>
@@ -2699,26 +2698,22 @@
   };
 
   // ===== 初期広場データ =====
-  let memoryGames = [];
+  let memoryGames = null;
 
   function getArcadeGames() {
-    if (memoryGames && memoryGames.length > 0) return memoryGames;
+    if (memoryGames !== null) return memoryGames;
     const saved = localStorage.getItem(STORAGE_KEYS.ARCADE_GAMES);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          memoryGames = parsed;
+        if (Array.isArray(parsed)) {
+          // 昔のデモ作品(demo1〜demo4)がローカルに残っていたら除外
+          memoryGames = parsed.filter(g => !String(g.id).startsWith('demo'));
           return memoryGames;
         }
       } catch (e) {}
     }
-    memoryGames = [
-      { id: 'demo1', title: DEMO_GAMES.jump.title, emoji: '⚡', genre: 'action', author: 'ロッカー公式', authorIcon: '🤖', likes: 128, plays: 412, official: true, code: DEMO_GAMES.jump.code },
-      { id: 'demo2', title: DEMO_GAMES.shooter.title, emoji: '🚀', genre: 'action', author: 'コズミックゆうき', authorIcon: '🧑‍🚀', likes: 94, plays: 305, official: false, code: DEMO_GAMES.shooter.code },
-      { id: 'demo3', title: DEMO_GAMES.quiz.title, emoji: '🧠', genre: 'study', author: 'ロジカ博士', authorIcon: '🧬', likes: 76, plays: 248, official: false, code: DEMO_GAMES.quiz.code },
-      { id: 'demo4', title: DEMO_GAMES.clicker.title, emoji: '💎', genre: 'other', author: '爆速クリエイター', authorIcon: '⚡', likes: 52, plays: 189, official: false, code: DEMO_GAMES.clicker.code }
-    ];
+    memoryGames = [];
     return memoryGames;
   }
 
@@ -2741,25 +2736,17 @@
     db.collection(FIRESTORE_COLLECTIONS.GAMES)
       .limit(60)
       .onSnapshot(snapshot => {
-        if (!snapshot.empty) {
-          const remote = [];
-          snapshot.forEach(doc => {
-            const data = doc.data();
-            remote.push({ id: doc.id, ...data });
-          });
-          remote.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          const demos = [
-            { id: 'demo1', title: DEMO_GAMES.jump.title, emoji: '⚡', genre: 'action', author: 'ロッカー公式', authorIcon: '🤖', likes: 128, plays: 412, official: true, code: DEMO_GAMES.jump.code },
-            { id: 'demo2', title: DEMO_GAMES.shooter.title, emoji: '🚀', genre: 'action', author: 'コズミックゆうき', authorIcon: '🧑‍🚀', likes: 94, plays: 305, official: false, code: DEMO_GAMES.shooter.code },
-            { id: 'demo3', title: DEMO_GAMES.quiz.title, emoji: '🧠', genre: 'study', author: 'ロジカ博士', authorIcon: '🧬', likes: 76, plays: 248, official: false, code: DEMO_GAMES.quiz.code },
-            { id: 'demo4', title: DEMO_GAMES.clicker.title, emoji: '💎', genre: 'other', author: '爆速クリエイター', authorIcon: '⚡', likes: 52, plays: 189, official: false, code: DEMO_GAMES.clicker.code }
-          ];
-          saveArcadeGames([...remote, ...demos]);
-          renderArcade();
-          renderHomeFeatured();
-          renderRanking();
-          if (state.isAdmin) renderAdminGamesList();
-        }
+        const remote = [];
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          remote.push({ id: doc.id, ...data });
+        });
+        remote.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        saveArcadeGames(remote);
+        renderArcade();
+        renderHomeFeatured();
+        renderRanking();
+        if (state.isAdmin) renderAdminGamesList();
       }, err => {
         console.warn('Firestore games snapshot error:', err);
       });
@@ -3323,7 +3310,14 @@
   function renderHomeFeatured() {
     const games = getArcadeGames();
     el.homeArcadeCountBadge.textContent = `${games.length}作品`;
-    if (games.length === 0) return;
+    if (games.length === 0) {
+      el.homeFeaturedTitle.textContent = '✨ まだ投稿がありません';
+      el.homeFeaturedAuthor.textContent = '最初のゲームを作ってみよう！';
+      if (el.homeFeaturedPlays) el.homeFeaturedPlays.textContent = '▶ 0';
+      el.homeFeaturedLikes.textContent = '❤️ 0';
+      el.homeFeaturedCard.onclick = () => switchMainView('studio');
+      return;
+    }
 
     const topGame = [...games].sort((a, b) => (b.likes || 0) - (a.likes || 0))[0];
     el.homeFeaturedTitle.textContent = topGame.title;
@@ -3345,6 +3339,10 @@
     const rankClass = idx => idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
 
     if (state.rankingTab === 'games') {
+      if (games.length === 0) {
+        el.rankingList.innerHTML = '<div style="text-align:center; padding:32px; color:var(--text-sub); font-size:13px;">まだ投稿されたゲームがありません。「🛠️ つくる」から最初の1作品を作ってみよう！</div>';
+        return;
+      }
       const sorted = [...games].sort((a, b) => (b.likes || 0) - (a.likes || 0));
       sorted.forEach((g, idx) => {
         const row = document.createElement('div');
@@ -3370,6 +3368,10 @@
         btn.onclick = () => openArcadePlayer(btn.dataset.id);
       });
     } else {
+      if (games.length === 0) {
+        el.rankingList.innerHTML = '<div style="text-align:center; padding:32px; color:var(--text-sub); font-size:13px;">まだクリエイターがいません。「🛠️ つくる」から最初の1作品を投稿しよう！</div>';
+        return;
+      }
       const creatorMap = new Map();
       games.forEach(g => {
         const name = g.author || 'ゲスト';
