@@ -4,6 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>クリエイト・ロジカ | CREATE LOGICA</title>
+<link id="appFavicon" rel="icon" type="image/png" href="">
+<link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+<link id="appleTouchIconPre" rel="apple-touch-icon-precomposed" href="">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="クリエイト・ロジカ">
+<script>
+(function(){
+  try {
+    var c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    var ctx = c.getContext('2d');
+    if (!ctx) return;
+    if (!ctx.roundRect) {
+      ctx.roundRect = function(x, y, w, h, r) {
+        r = Math.min(r || 0, w / 2, h / 2);
+        this.moveTo(x + r, y); this.lineTo(x + w - r, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r); this.lineTo(x + w, y + h - r);
+        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h); this.lineTo(x + r, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r); this.lineTo(x, y + r);
+        this.quadraticCurveTo(x, y, x + r, y);
+      };
+    }
+    ctx.scale(180 / 512, 180 / 512);
+    var W = 512, H = 512;
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0.0, '#0b0f19'); bg.addColorStop(0.5, '#1e1b4b'); bg.addColorStop(1.0, '#312e81');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(256, 256, 20, 256, 256, 230);
+    glow.addColorStop(0.0, 'rgba(0, 229, 255, 0.35)'); glow.addColorStop(0.6, 'rgba(139, 92, 246, 0.2)'); glow.addColorStop(1.0, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(256, 256); ctx.rotate(-10 * Math.PI / 180);
+    var cardGrad = ctx.createLinearGradient(-130, -130, 130, 130);
+    cardGrad.addColorStop(0.0, '#00e5ff'); cardGrad.addColorStop(0.5, '#6366f1'); cardGrad.addColorStop(1.0, '#ec4899');
+    ctx.beginPath(); ctx.roundRect(-130, -130, 260, 260, 44);
+    ctx.fillStyle = cardGrad; ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-108, -108, 216, 216, 32);
+    ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-36, -34); ctx.lineTo(-74, 0); ctx.lineTo(-36, 34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(36, -34); ctx.lineTo(74, 0); ctx.lineTo(36, 34); ctx.stroke();
+    ctx.strokeStyle = '#facc15';
+    ctx.beginPath(); ctx.moveTo(16, -46); ctx.lineTo(-16, 46); ctx.stroke();
+    ctx.restore();
+    function sp(x, y, r, col) {
+      ctx.save(); ctx.translate(x, y); ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(0,-r); ctx.quadraticCurveTo(0,0,r,0); ctx.quadraticCurveTo(0,0,0,r);
+      ctx.quadraticCurveTo(0,0,-r,0); ctx.quadraticCurveTo(0,0,0,-r); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    sp(110, 120, 22, '#00e5ff'); sp(405, 115, 24, '#facc15'); sp(395, 395, 20, '#ec4899');
+    var pngUrl = c.toDataURL('image/png');
+    document.getElementById('appleTouchIcon').href = pngUrl;
+    document.getElementById('appleTouchIconPre').href = pngUrl;
+    document.getElementById('appFavicon').href = pngUrl;
+  } catch (e) {}
+})();
+</script>
 <style>
   :root {
     --bg-dark: #0b0f19;
@@ -2330,6 +2388,16 @@
             </div>
           </div>
 
+          <!-- セーブデータ引き継ぎカード -->
+          <div class="settings-card">
+            <div class="settings-card-title">📲 セーブデータの引き継ぎ（Safari ⇄ PWA）</div>
+            <p class="modal-desc">作成したゲーム一覧・プロフィール・お気に入り・AI設定などのデータをコピーして別環境へ引っ越しできます。（※APIキーも含まれるため他人には共有しないでください）</p>
+            <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" onclick="logicaForceReload()">🔄 アプリを最新に更新</button>
+              <button type="button" class="btn-primary" onclick="openLogicaTransferModal()">📲 引き継ぎ画面を開く</button>
+            </div>
+          </div>
+
           <!-- 管理者パネルカード（管理者モードON時のみ表示・一般ユーザーには非表示） -->
           <div class="settings-card" id="settingsAdminCard" style="display:none; border-color:rgba(251,191,36,0.55);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
@@ -2668,32 +2736,32 @@
     adminReportsList: document.getElementById('adminReportsList')
   };
 
-  // ===== デモ用ミニゲーム生成テンプレート（キー未設定時の体験用） =====
+  // ===== デモ用ミニゲーム生成テンプレート（キー未設定時の体験用・ロジカ風UI統一） =====
   const DEMO_GAMES = {
     vocabShooter: {
       title: '📚 英単語シューター',
       reply: '遊んで学べる「英単語シューター」を作ったよ！\n上に出る英単語の意味に合うターゲットをタップして撃ち抜こう！連続正解でスコアアップ！',
-      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#090d16;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100vh;padding:16px;box-sizing:border-box;touch-action:manipulation;}#hud{width:100%;max-width:380px;display:flex;justify-content:space-between;font-weight:900;color:#00e5ff;font-size:16px;}#wordBox{background:#1e293b;border:2px solid #00e5ff;border-radius:16px;padding:18px 24px;text-align:center;width:100%;max-width:360px;box-shadow:0 0 20px rgba(0,229,255,0.2);}#en{font-size:30px;font-weight:900;color:#fef08a;margin:4px 0;}#targets{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px;}.tbtn{padding:16px 10px;border-radius:14px;border:2px solid #38bdf8;background:#0f172a;color:#fff;font-size:15px;font-weight:800;cursor:pointer;}.tbtn:active{transform:scale(0.95);background:#1d4ed8;}#msg{min-height:24px;font-weight:900;font-size:15px;}</style></head><body><div id="hud"><span id="sc">SCORE: 0</span><span id="lf">❤️❤️❤️</span></div><div id="wordBox"><div style="font-size:11px;color:#94a3b8;">この英単語の意味を撃て！🎯</div><div id="en">achieve</div></div><div id="msg"></div><div id="targets"></div><script>const ws=[{e:'achieve',a:'達成する',o:['達成する','避ける','壊す','忘れる']},{e:'improve',a:'改善する',o:['迷う','改善する','隠す','拒む']},{e:'require',a:'必要とする',o:['笑う','走る','必要とする','捨てる']},{e:'provide',a:'提供する',o:['提供する','壊す','眠る','忘れる']},{e:'reduce',a:'減らす',o:['増やす','減らす','投げる','歌う']}];let sc=0,lf=3,cur=0;function next(){if(lf<=0){document.getElementById('wordBox').innerHTML='<h2>💥 GAME OVER</h2><p style="color:#00e5ff;font-size:20px;font-weight:900;">SCORE: '+sc+'</p>';document.getElementById('targets').innerHTML='<button class="tbtn" style="grid-column:1/-1;background:#2563eb" onclick="sc=0;lf=3;cur=0;next()">🔄 もう一回</button>';return;}const q=ws[cur%ws.length];document.getElementById('en').textContent=q.e;document.getElementById('sc').textContent='SCORE: '+sc;document.getElementById('lf').textContent='❤️'.repeat(lf);const arr=[...q.o].sort(()=>Math.random()-0.5);document.getElementById('targets').innerHTML=arr.map(t=>'<button class="tbtn" onclick="hit(\\''+t+'\\')">'+t+'</button>').join('');}window.hit=t=>{const m=document.getElementById('msg');if(t===ws[cur%ws.length].a){sc+=100;m.style.color='#34d399';m.textContent='🎯 HIT! +100';}else{lf--;m.style.color='#f87171';m.textContent='💥 MISS!';}cur++;setTimeout(()=>{m.textContent='';next();},450);};next();<\/script></body></html>`
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:radial-gradient(circle at 50% 0%,#1a1f3c,#0b0f19 75%);color:#f8fafc;font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100vh;padding:16px;box-sizing:border-box;touch-action:manipulation;}#hud{width:100%;max-width:380px;display:flex;justify-content:space-between;align-items:center;background:rgba(19,26,42,0.88);border:1px solid rgba(255,255,255,0.12);border-radius:999px;padding:8px 16px;font-weight:900;color:#00e5ff;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,0.3);}#wordBox{background:linear-gradient(145deg,#131a2a,#1b2438);border:1.5px solid rgba(0,229,255,0.45);border-radius:18px;padding:20px 24px;text-align:center;width:100%;max-width:360px;box-shadow:0 0 24px rgba(0,229,255,0.18);}#en{font-size:32px;font-weight:900;color:#fbbf24;text-shadow:0 0 12px rgba(251,191,36,0.35);margin:6px 0 0;}#targets{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px;}.tbtn{padding:16px 10px;border-radius:14px;border:1.5px solid rgba(0,229,255,0.35);background:#131a2a;color:#f8fafc;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.25);transition:transform 0.08s;}.tbtn:active{transform:scale(0.95);background:linear-gradient(135deg,#00e5ff,#8b5cf6);color:#0b0f19;}#msg{min-height:24px;font-weight:900;font-size:16px;}</style></head><body><div id="hud"><span id="sc">SCORE: 0</span><span id="lf">❤️❤️❤️</span></div><div id="wordBox"><div style="font-size:12px;color:#94a3b8;font-weight:700;">この英単語の意味を撃て！🎯</div><div id="en">achieve</div></div><div id="msg"></div><div id="targets"></div><script>const ws=[{e:'achieve',a:'達成する',o:['達成する','避ける','壊す','忘れる']},{e:'improve',a:'改善する',o:['迷う','改善する','隠す','拒む']},{e:'require',a:'必要とする',o:['笑う','走る','必要とする','捨てる']},{e:'provide',a:'提供する',o:['提供する','壊す','眠る','忘れる']},{e:'reduce',a:'減らす',o:['増やす','減らす','投げる','歌う']}];let sc=0,lf=3,cur=0;function next(){if(lf<=0){document.getElementById('wordBox').innerHTML='<h2 style="margin:0 0 8px;">💥 GAME OVER</h2><p style="color:#00e5ff;font-size:22px;font-weight:900;margin:0;">SCORE: '+sc+'</p>';document.getElementById('targets').innerHTML='<button class="tbtn" style="grid-column:1/-1;background:linear-gradient(135deg,#00e5ff,#8b5cf6);color:#0b0f19;border:none;" onclick="sc=0;lf=3;cur=0;next()">🔄 もう一回</button>';return;}const q=ws[cur%ws.length];document.getElementById('wordBox').innerHTML='<div style="font-size:12px;color:#94a3b8;font-weight:700;">この英単語の意味を撃て！🎯</div><div id="en">'+q.e+'</div>';document.getElementById('sc').textContent='SCORE: '+sc;document.getElementById('lf').textContent='❤️'.repeat(lf);const arr=[...q.o].sort(()=>Math.random()-0.5);document.getElementById('targets').innerHTML=arr.map(t=>'<button class="tbtn" onclick="hit(\\''+t+'\\')">'+t+'</button>').join('');}window.hit=t=>{const m=document.getElementById('msg');if(t===ws[cur%ws.length].a){sc+=100;m.style.color='#10b981';m.textContent='🎯 HIT! +100';}else{lf--;m.style.color='#f43f5e';m.textContent='💥 MISS!';}cur++;setTimeout(()=>{m.textContent='';next();},450);};next();<\/script></body></html>`
     },
     jump: {
       title: '⚡ サイバージャンプ',
       reply: 'おっ、ジャンプ避けゲームだね！了解！\n画面タップ（またはスペースキー）で障害物を飛び越える『サイバージャンプ』を作ったよ！右（またはゲーム画面）で遊んでみて！',
-      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#090d16;color:#fff;font-family:sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:manipulation;}canvas{background:linear-gradient(#0f172a,#1e1b4b);border-radius:12px;max-width:100%;max-height:100%;}#ui{position:absolute;top:14px;font-size:20px;font-weight:900;color:#00e5ff;text-shadow:0 0 8px #00e5ff;}</style></head><body><div id="ui">SCORE: 0</div><canvas id="c" width="400" height="500"></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d'),ui=document.getElementById('ui');let py=380,vy=0,g=0.7,obs=[],score=0,over=false,spd=4.5;function reset(){py=380;vy=0;obs=[];score=0;over=false;spd=4.5;}function jump(){if(over){reset();return;}if(py>=380)vy=-13.5;}window.addEventListener('pointerdown',jump);window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp')jump();});setInterval(()=>{if(!over)obs.push({x:420,w:24+Math.random()*16,h:34+Math.random()*36});},1250);function loop(){x.clearRect(0,0,400,500);x.fillStyle='#334155';x.fillRect(0,420,400,80);if(!over){vy+=g;py+=vy;if(py>380){py=380;vy=0;}score++;spd=4.5+score*0.003;ui.textContent='SCORE: '+Math.floor(score/10);}x.fillStyle='#00e5ff';x.fillRect(60,py,34,40);x.fillStyle='#ec4899';obs.forEach((o,i)=>{if(!over)o.x-=spd;x.fillRect(o.x,420-o.h,o.w,o.h);if(o.x<94&&o.x+o.w>60&&py+40>420-o.h){over=true;}if(o.x<-50)obs.splice(i,1);});if(over){x.fillStyle='rgba(0,0,0,0.65)';x.fillRect(0,0,400,500);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.textAlign='center';x.fillText('GAME OVER!',200,220);x.font='16px sans-serif';x.fillStyle='#00e5ff';x.fillText('タップでリトライ',200,260);}requestAnimationFrame(loop);}loop();<\/script></body></html>`
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#0b0f19;color:#f8fafc;font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:manipulation;}canvas{background:linear-gradient(#0b0f19,#1b1440);border:1.5px solid rgba(0,229,255,0.3);border-radius:16px;max-width:100%;max-height:100%;box-shadow:0 0 24px rgba(0,229,255,0.12);}#ui{position:absolute;top:14px;background:rgba(19,26,42,0.88);border:1px solid rgba(0,229,255,0.4);border-radius:999px;padding:6px 16px;font-size:16px;font-weight:900;color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,0.25);}</style></head><body><div id="ui">SCORE: 0</div><canvas id="c" width="400" height="500"></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d'),ui=document.getElementById('ui');let py=380,vy=0,g=0.7,obs=[],score=0,over=false,spd=4.5;function reset(){py=380;vy=0;obs=[];score=0;over=false;spd=4.5;}function jump(){if(over){reset();return;}if(py>=380)vy=-13.5;}window.addEventListener('pointerdown',jump);window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp')jump();});setInterval(()=>{if(!over)obs.push({x:420,w:24+Math.random()*16,h:34+Math.random()*36});},1250);function loop(){x.clearRect(0,0,400,500);x.fillStyle='#131a2a';x.fillRect(0,420,400,80);x.fillStyle='#00e5ff';x.fillRect(0,420,400,2);if(!over){vy+=g;py+=vy;if(py>380){py=380;vy=0;}score++;spd=4.5+score*0.003;ui.textContent='SCORE: '+Math.floor(score/10);}x.fillStyle='#00e5ff';x.fillRect(60,py,34,40);x.fillStyle='#ec4899';obs.forEach((o,i)=>{if(!over)o.x-=spd;x.fillRect(o.x,420-o.h,o.w,o.h);if(o.x<94&&o.x+o.w>60&&py+40>420-o.h){over=true;}if(o.x<-50)obs.splice(i,1);});if(over){x.fillStyle='rgba(11,15,25,0.78)';x.fillRect(0,0,400,500);x.fillStyle='#fbbf24';x.font='bold 28px sans-serif';x.textAlign='center';x.fillText('GAME OVER!',200,220);x.font='bold 16px sans-serif';x.fillStyle='#00e5ff';x.fillText('🔄 タップでリトライ',200,260);}requestAnimationFrame(loop);}loop();<\/script></body></html>`
     },
     shooter: {
       title: '🚀 スペースシューター',
       reply: '宇宙シューティングだね！任せて！\n指でドラッグ（または矢印キー）で機体を動かして、自動で発射されるレーザーで敵を撃ち落とすゲームを組み立てたよ！',
-      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#05070e;color:#fff;font-family:sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;touch-action:none;}canvas{background:#090d1a;max-width:100%;max-height:100%;}#ui{position:absolute;top:12px;font-weight:900;font-size:18px;color:#fbbf24;}</style></head><body><div id="ui">SCORE: 0</div><canvas id="c" width="400" height="540"></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d'),ui=document.getElementById('ui');let px=200,bul=[],en=[],score=0,over=false,t=0;c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();px=(e.clientX-r.left)*(400/r.width);});c.addEventListener('pointerdown',e=>{if(over){en=[];bul=[];score=0;over=false;}const r=c.getBoundingClientRect();px=(e.clientX-r.left)*(400/r.width);});function loop(){x.clearRect(0,0,400,540);t++;if(!over){if(t%10===0)bul.push({x:px,y:470});if(t%35===0)en.push({x:20+Math.random()*360,y:-20,r:16});}x.fillStyle='#00e5ff';x.beginPath();x.moveTo(px,470);x.lineTo(px-16,505);x.lineTo(px+16,505);x.fill();x.fillStyle='#fbbf24';bul.forEach((b,bi)=>{b.y-=9;x.fillRect(b.x-2,b.y,4,12);if(b.y<-20)bul.splice(bi,1);});x.fillStyle='#f43f5e';en.forEach((e,ei)=>{if(!over)e.y+=3.2;x.beginPath();x.arc(e.x,e.y,e.r,0,Math.PI*2);x.fill();if(Math.hypot(e.x-px,e.y-490)<28)over=true;if(e.y>560)en.splice(ei,1);bul.forEach((b,bi)=>{if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+6){en.splice(ei,1);bul.splice(bi,1);score+=100;ui.textContent='SCORE: '+score;}});});if(over){x.fillStyle='rgba(0,0,0,0.7)';x.fillRect(0,0,400,540);x.fillStyle='#fff';x.font='bold 26px sans-serif';x.textAlign='center';x.fillText('GAME OVER',200,250);x.font='16px sans-serif';x.fillStyle='#00e5ff';x.fillText('タップでリスタート',200,290);}requestAnimationFrame(loop);}loop();<\/script></body></html>`
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#0b0f19;color:#f8fafc;font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;touch-action:none;}canvas{background:radial-gradient(circle at 50% 20%,#161e36,#0b0f19);border:1.5px solid rgba(139,92,246,0.35);border-radius:16px;max-width:100%;max-height:100%;}#ui{position:absolute;top:14px;background:rgba(19,26,42,0.88);border:1px solid rgba(251,191,36,0.45);border-radius:999px;padding:6px 16px;font-weight:900;font-size:15px;color:#fbbf24;}</style></head><body><div id="ui">SCORE: 0</div><canvas id="c" width="400" height="540"></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d'),ui=document.getElementById('ui');let px=200,bul=[],en=[],score=0,over=false,t=0;c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();px=(e.clientX-r.left)*(400/r.width);});c.addEventListener('pointerdown',e=>{if(over){en=[];bul=[];score=0;over=false;ui.textContent='SCORE: 0';}const r=c.getBoundingClientRect();px=(e.clientX-r.left)*(400/r.width);});function loop(){x.clearRect(0,0,400,540);t++;if(!over){if(t%10===0)bul.push({x:px,y:470});if(t%35===0)en.push({x:20+Math.random()*360,y:-20,r:16});}x.fillStyle='#00e5ff';x.beginPath();x.moveTo(px,470);x.lineTo(px-16,505);x.lineTo(px+16,505);x.fill();x.fillStyle='#fbbf24';bul.forEach((b,bi)=>{b.y-=9;x.fillRect(b.x-2,b.y,4,12);if(b.y<-20)bul.splice(bi,1);});x.fillStyle='#ec4899';en.forEach((e,ei)=>{if(!over)e.y+=3.2;x.beginPath();x.arc(e.x,e.y,e.r,0,Math.PI*2);x.fill();if(Math.hypot(e.x-px,e.y-490)<28)over=true;if(e.y>560)en.splice(ei,1);bul.forEach((b,bi)=>{if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+6){en.splice(ei,1);bul.splice(bi,1);score+=100;ui.textContent='SCORE: '+score;}});});if(over){x.fillStyle='rgba(11,15,25,0.78)';x.fillRect(0,0,400,540);x.fillStyle='#fbbf24';x.font='bold 26px sans-serif';x.textAlign='center';x.fillText('GAME OVER',200,250);x.font='bold 16px sans-serif';x.fillStyle='#00e5ff';x.fillText('🔄 タップでリスタート',200,290);}requestAnimationFrame(loop);}loop();<\/script></body></html>`
     },
     quiz: {
       title: '🧠 ロジカ4択クイズ',
       reply: '4択クイズゲームを作成したよ！\n理系・雑学の3問チャレンジになってるよ。AIキーを設定すれば好きなアニメや教科のクイズも無限に作れるよ！',
-      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#111827;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;box-sizing:border-box;}.box{width:100%;max-width:380px;background:#1f2937;padding:20px;border-radius:16px;border:1px solid #374151;text-align:center;}h2{font-size:17px;margin-bottom:16px;line-height:1.5;}.opt{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #4b5563;background:#374151;color:#fff;font-size:14px;font-weight:bold;cursor:pointer;}.opt:active{transform:scale(0.98);}.msg{margin-top:10px;font-weight:bold;min-height:24px;}</style></head><body><div class="box" id="app"></div><script>const qs=[{q:'水の化学式はどれ？',a:['CO2','H2O','NaCl','O2'],c:1},{q:'地球から一番近い恒星（自分で光る星）は？',a:['シリウス','北極星','太陽','月'],c:2},{q:'光は1秒間に地球を約何周する？',a:['約1周','約7周半','約30周','約100周'],c:1}];let idx=0,sc=0;function render(){const app=document.getElementById('app');if(idx>=qs.length){app.innerHTML='<h2>🎉 クイズ終了！</h2><p style="font-size:24px;color:#00e5ff;font-weight:900;">'+sc+' / '+qs.length+' 問正解</p><button class="opt" style="background:#2563eb" onclick="idx=0;sc=0;render()">もう一回あそぶ</button>';return;}const q=qs[idx];app.innerHTML='<div style="color:#9ca3af;font-size:12px;margin-bottom:6px;">第'+(idx+1)+'問</div><h2>'+q.q+'</h2>'+q.a.map((t,i)=>'<button class="opt" onclick="ans('+i+')">'+t+'</button>').join('')+'<div class="msg" id="m"></div>';}window.ans=i=>{const m=document.getElementById('m');if(i===qs[idx].c){sc++;m.style.color='#34d399';m.textContent='⭕ 正解！';}else{m.style.color='#f87171';m.textContent='❌ ざんねん！';}setTimeout(()=>{idx++;render();},800);};render();<\/script></body></html>`
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:radial-gradient(circle at 50% 0%,#1a1f3c,#0b0f19 75%);color:#f8fafc;font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;box-sizing:border-box;}.box{width:100%;max-width:380px;background:linear-gradient(145deg,#131a2a,#1b2438);padding:22px;border-radius:18px;border:1.5px solid rgba(0,229,255,0.35);box-shadow:0 0 28px rgba(0,229,255,0.14);text-align:center;}h2{font-size:17px;margin-bottom:16px;line-height:1.5;color:#f8fafc;}.opt{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#1b2438;color:#f8fafc;font-size:14px;font-weight:800;cursor:pointer;transition:transform 0.08s;}.opt:active{transform:scale(0.97);background:linear-gradient(135deg,#00e5ff,#8b5cf6);color:#0b0f19;}.msg{margin-top:10px;font-weight:900;min-height:24px;}</style></head><body><div class="box" id="app"></div><script>const qs=[{q:'水の化学式はどれ？',a:['CO2','H2O','NaCl','O2'],c:1},{q:'地球から一番近い恒星（自分で光る星）は？',a:['シリウス','北極星','太陽','月'],c:2},{q:'光は1秒間に地球を約何周する？',a:['約1周','約7周半','約30周','約100周'],c:1}];let idx=0,sc=0;function render(){const app=document.getElementById('app');if(idx>=qs.length){app.innerHTML='<h2 style="color:#fbbf24;font-size:20px;">🎉 クイズ終了！</h2><p style="font-size:26px;color:#00e5ff;font-weight:900;margin:12px 0;">'+sc+' / '+qs.length+' 問正解</p><button class="opt" style="background:linear-gradient(135deg,#00e5ff,#8b5cf6);color:#0b0f19;border:none;" onclick="idx=0;sc=0;render()">🔄 もう一回あそぶ</button>';return;}const q=qs[idx];app.innerHTML='<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(0,229,255,0.12);border:1px solid rgba(0,229,255,0.35);color:#00e5ff;font-size:12px;font-weight:800;margin-bottom:10px;">第'+(idx+1)+'問</div><h2>'+q.q+'</h2>'+q.a.map((t,i)=>'<button class="opt" onclick="ans('+i+')">'+t+'</button>').join('')+'<div class="msg" id="m"></div>';}window.ans=i=>{const m=document.getElementById('m');if(i===qs[idx].c){sc++;m.style.color='#10b981';m.textContent='⭕ 正解！';}else{m.style.color='#f43f5e';m.textContent='❌ ざんねん！';}setTimeout(()=>{idx++;render();},800);};render();<\/script></body></html>`
     },
     clicker: {
       title: '🍪 爆速エナジークリッカー',
       reply: '連打クリッカーゲーム完成！\n画面のクリスタルをタップしてエナジーを貯めて、アップグレードを買って秒間生産量を増やそう！',
-      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:#0f172a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:manipulation;text-align:center;}#cnt{font-size:34px;font-weight:900;color:#00e5ff;}#btn{width:130px;height:130px;border-radius:50%;border:4px solid #00e5ff;background:radial-gradient(#3b82f6,#1e1b4b);font-size:52px;cursor:pointer;margin:20px;box-shadow:0 0 25px rgba(0,229,255,0.4);transition:transform 0.05s;}#btn:active{transform:scale(0.9);}.up{padding:10px 18px;border-radius:10px;border:none;background:#8b5cf6;color:#fff;font-weight:bold;cursor:pointer;margin:4px;}</style></head><body><div id="cnt">0 ⚡</div><div id="pps" style="color:#94a3b8;font-size:13px;">毎秒 +0 ⚡</div><button id="btn">💎</button><button class="up" id="u1">自動マシン (+2/秒) : 20⚡</button><script>let e=0,p=0,c=20;const cnt=document.getElementById('cnt'),pps=document.getElementById('pps'),u1=document.getElementById('u1');function upd(){cnt.textContent=Math.floor(e)+' ⚡';pps.textContent='毎秒 +'+p+' ⚡';u1.textContent='自動マシン (+2/秒) : '+c+'⚡';}document.getElementById('btn').onclick=()=>{e+=1;upd();};u1.onclick=()=>{if(e>=c){e-=c;p+=2;c=Math.floor(c*1.5);upd();}};setInterval(()=>{e+=p/10;upd();},100);<\/script></body></html>`
+      code: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;background:radial-gradient(circle at 50% 0%,#1a1f3c,#0b0f19 75%);color:#f8fafc;font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:manipulation;text-align:center;padding:16px;box-sizing:border-box;}.panel{background:linear-gradient(145deg,#131a2a,#1b2438);border:1.5px solid rgba(0,229,255,0.35);border-radius:20px;padding:24px 28px;width:100%;max-width:340px;box-shadow:0 0 28px rgba(0,229,255,0.14);}#cnt{font-size:36px;font-weight:900;color:#00e5ff;text-shadow:0 0 12px rgba(0,229,255,0.4);}#btn{width:130px;height:130px;border-radius:50%;border:3px solid #00e5ff;background:radial-gradient(#8b5cf6,#131a2a);font-size:52px;cursor:pointer;margin:20px auto;display:block;box-shadow:0 0 28px rgba(0,229,255,0.4);transition:transform 0.05s;}#btn:active{transform:scale(0.9);}.up{width:100%;padding:12px 18px;border-radius:12px;border:none;background:linear-gradient(135deg,#00e5ff,#8b5cf6);color:#0b0f19;font-weight:900;cursor:pointer;margin-top:6px;font-size:14px;}</style></head><body><div class="panel"><div id="cnt">0 ⚡</div><div id="pps" style="color:#94a3b8;font-size:13px;font-weight:700;margin-top:4px;">毎秒 +0 ⚡</div><button id="btn">💎</button><button class="up" id="u1">自動マシン (+2/秒) : 20⚡</button></div><script>let e=0,p=0,c=20;const cnt=document.getElementById('cnt'),pps=document.getElementById('pps'),u1=document.getElementById('u1');function upd(){cnt.textContent=Math.floor(e)+' ⚡';pps.textContent='毎秒 +'+p+' ⚡';u1.textContent='自動マシン (+2/秒) : '+c+'⚡';}document.getElementById('btn').onclick=()=>{e+=1;upd();};u1.onclick=()=>{if(e>=c){e-=c;p+=2;c=Math.floor(c*1.5);upd();}};setInterval(()=>{e+=p/10;upd();},100);<\/script></body></html>`
     }
   };
 
@@ -2906,6 +2974,38 @@
 
 【キャラクター】
 - 明るく親しみやすい相棒口調（「〜だよ！」「任せて！」）。
+
+【UI・デザイン基準（ロジカ・シリーズ標準スタイル）】
+ユーザーが別の色味やテイスト（「パステル」「レトロ」「和風」など）を明示的に指定しない限り、以下の統一デザインで美しく仕上げること：
+- 背景・パネル：ダークネイビー基調（背景 #0b0f19 / パネル #131a2a / カード #1b2438）＋ 薄い境界線（rgba(255,255,255,0.12)）。
+- アクセントカラー：シアン（#00e5ff）とパープル（#8b5cf6）のネオングロー、強調・スコア・勝利表示にゴールド（#fbbf24）、正解・回復にグリーン（#10b981）、危険・ミスにピンク/レッド（#ec4899 / #f43f5e）。
+- パーツの造形：カードやパネルは角丸（border-radius: 14px〜18px）にし、主要なアクションボタンやリトライボタンはシアン→パープルのグラデーション（文字色 #0b0f19, font-weight: 800〜900）＋ 押し心地のよい :active 縮小アニメーションを付けること。
+- HUD・文字設計：上部のスコアやライフ表示はピル型バッジまたは整理されたダークバーに収め、日本語が見やすく画面外にはみ出さないようにすること。
+
+【ロジカ・公式コラボキャラクター（ユーザーが希望した時・相性が良い時にSVGやCanvas描画で登場可）】
+外部画像URLは使わず、すべてSVGまたはCanvasの図形描画で表現すること（進化ギミック付きゲームにもそのまま使えるよ）：
+- **ロッカー（クリエイト・ロジカ）**：丸い白ヘッド・シアン色のヘッドホン耳とアンテナ（先端が金色の光）・黒バイザーの中に輝くゴールドの丸い目・にっこりシアン口。
+- **バイオ・ロジカ 全20系統×5形態（計100形態）**：
+  1. ゾウリムシ系（#0ea5e9・楕円＋繊毛）：チビゾウリ → マッハゾウリムシ → ソニック・シリア → ハイパー・ボルテックス → 神速皇・エクストリームシリア
+  2. ケイソウ・放散虫系（#f59e0b・幾何学ガラス殻）：コケイソウ → アーマー珪藻 → フォートレス・シリカ → イージス・クリスタル → 絶対要塞・ダイヤシリカ
+  3. ミドリムシ系（#10b981・葉型＋眼点＋鞭毛）：プチユーグレナ → ソーラーミドリムシ → エメラルド・クロロ → フォトン・プラント → 太陽神・ヘリオクロロフィル
+  4. アメーバ系（#8b5cf6・仮足スライム型）：ぷにアメーバ → メタモルアメーバ → カオス・プロトプラズム → アビス・スライム → 万象起源・ウロボロスゾル
+  5. ファージ・ウイルス系（#ec4899・多面体カプシド頭＋脚）：ナノファージ → ベクターファージ → オメガ・カプシド → サイバー・インフェクター → 終焉機神・ラグナロクファージ
+  6. クマムシ・極限種（#eab308・むちっと8本脚）：ベビークマムシ → アーマークマムシ → コスモ・タルディグラダ → ギャラクシー・モスピッグ → 時空超越神・エターナルクマムシ
+  7. マクロファージ系（#f97316・大食アメーバ型）：プチ・マクロファージ → 大食マクロファージ → 装甲重兵ファージ → 剛力タイタンファージ → 深淵貪食神・メガロファージ
+  8. キラーT細胞系（#dc2626・鋭いトゲ・ブレード型）：ヤングT細胞 → ストライクT → デュアルブレードT → 殲滅機将キラーT → 殲滅裁定神・ラグナロクT
+  9. 樹状細胞系（#0284c7・無数の突起アンテナ殻型）：芽吹き樹状細胞 → ブランチ・デンクリット → 千里眼デンクリット → ユグドラシル・ノード → 全知観測神・ユグドラ樹状神
+  10. 好中球系（#059669・高速突撃楕円型）：チビ好中球 → ドリル・ニュートロ → ターボジェット好中球 → 音速機影ニュートロ → 光速神風・メテオニュートロ
+  11. NK細胞系（#7c3aed・暗殺ステルス星型）：ステルスNK → シャドウクローNK → ナイトストーカー → ダークリーパーNK → 死神影皇・シャドウナチュラル
+  12. B細胞系（#db2777・抗体砲台シェル型）：ベビーB細胞 → ツインキャノンB → 形質ガトリングB → アームド要塞B細胞 → 無限抗体神・セラフィムB
+  13. ヘルパーT細胞系（#0d9488・支援シグナル葉型）：プチヘルパーT → サイトカインT → コマンダー・ヘルパー → アークエンジェルT → 救済聖母・エンペラーヘルパー
+  14. メモリー細胞系（#4f46e5・記録コア型）：プチメモリー → レコードセル → アーカイブ・ガーディアン → クロノス・コア → 時空記憶神・クロノスメモリー
+  15. マスト細胞系（#e11d48・爆破顆粒バルーン型）：プチマスト → ヒスタミンバルーン → ブラスト・マスト → フォートレス・マイン → 終末炎熱神・スーパーノヴァマスト
+  16. シアノバクテリア系（#06b6d4・光合成楕円型）：プチ藍藻 → ストロマトライト → オキシゲン・シアノ → 太古の地球呼吸神 → 創世始祖・ガイアシアノバクテリア
+  17. 大腸菌系（#22c55e・プラスミド分裂楕円型）：ちびコリ → バイオコロニー菌 → プラスミド・コリ → 組換え機動大腸菌 → 超増殖神・オメガコリクローナー
+  18. インフルエンザウイルス系（#9333ea・スパイク星型）：スパイクウイルス → ヘマグルチニン → ミューテーション・フルー → パンデミック・シャドウ → 終焉災厄・インフェルノフルー
+  19. ニューロン系（#eab308・電撃シナプス神経型）：ちびニューロン → シナプス伝達球 → ミエリン・パルス → 活動電位スパーク → 神速電網・インフィニティシナプス
+  20. 納豆菌系（#d97706・不滅芽胞シェル型）：まめ納豆菌 → ねばねばポリグルタミン → 要塞芽胞バチルス → 不滅エンドスポア → 金剛不壊神・エターナルナットウ
 
 【ゲーム制作の絶対ルール】
 1. 外部ライブラリ（CDN等）や外部画像・音声URLは一切使わず、1つのHTML（CSS＋JS＋CanvasまたはDOM）で完結させること。
@@ -3916,12 +4016,70 @@
           <div style="font-size:11px; color:var(--text-sub);">クリエイター：${escapeHtml(g.authorIcon || '🤖')} <strong style="color:#e2e8f0;">${escapeHtml(g.author || 'ゲスト')}</strong> · ❤️${g.likes || 0} · ▶${g.plays || 0}</div>
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap;">
+          <button type="button" class="btn-action" data-role="exportHtml" data-id="${escapeHtml(g.id)}" style="padding:4px 8px; font-size:11px; border-color:rgba(0,229,255,0.45); color:#67e8f9;">💾 保存</button>
+          <button type="button" class="btn-action" data-role="copyHtml" data-id="${escapeHtml(g.id)}" style="padding:4px 8px; font-size:11px;">📋 コピー</button>
           <button type="button" class="btn-action" data-role="pickAuthor" data-author="${escapeHtml(g.author || 'ゲスト')}" data-title="${escapeHtml(g.title || '')}" style="padding:4px 8px; font-size:11px;">📩 宛先に</button>
           <button type="button" class="btn-action" data-role="toggleOfficial" data-id="${escapeHtml(g.id)}" style="padding:4px 8px; font-size:11px;">${g.official ? '👑 解除' : '👑 公式に'}</button>
           <button type="button" class="delete-card-btn" data-role="adminDel" data-id="${escapeHtml(g.id)}">削除</button>
         </div>
       `;
       el.adminGamesList.appendChild(row);
+    });
+
+    el.adminGamesList.querySelectorAll('[data-role="exportHtml"]').forEach(btn => {
+      btn.onclick = () => {
+        if (!state.isAdmin) return;
+        const t = getArcadeGames().find(x => x.id === btn.dataset.id);
+        if (!t || !t.code) {
+          showToast('⚠️ ゲームコードが見つかりません');
+          return;
+        }
+        const safeName = String(t.title || 'create-logica-game').replace(/[\\/:*?"<>|]/g, '_').trim() || 'create-logica-game';
+        const blob = new Blob([t.code], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${safeName}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`💾 『${safeName}.html』を保存しました！`);
+      };
+    });
+
+    el.adminGamesList.querySelectorAll('[data-role="copyHtml"]').forEach(btn => {
+      btn.onclick = async () => {
+        if (!state.isAdmin) return;
+        const t = getArcadeGames().find(x => x.id === btn.dataset.id);
+        if (!t || !t.code) {
+          showToast('⚠️ ゲームコードが見つかりません');
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(t.code);
+          } else {
+            throw new Error('fallback');
+          }
+          showToast(`📋 『${t.title || '作品'}』のHTMLをコピーしました！`);
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = t.code;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(`📋 『${t.title || '作品'}』のHTMLをコピーしました！`);
+          } catch (e2) {
+            showToast('⚠️ コピーに失敗しました（「💾 保存」をお試しください）');
+          } finally {
+            ta.remove();
+          }
+        }
+      };
     });
 
     el.adminGamesList.querySelectorAll('[data-role="pickAuthor"]').forEach(btn => {
@@ -4096,6 +4254,172 @@
   if (!localStorage.getItem(STORAGE_KEYS.CREATOR_NAME)) {
     el.modalName.classList.add('open');
   }
+})();
+</script>
+
+<!-- 📲 セーブデータ引き継ぎモーダル -->
+<style>
+  .logica-tr-backdrop { position:fixed; inset:0; background:rgba(11,15,25,0.82); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:99999; padding:16px; }
+  .logica-tr-backdrop.open { display:flex; }
+  .logica-tr-card { width:100%; max-width:460px; background:#131a2a; color:#f8fafc; border-radius:18px; border:2px solid #00e5ff; box-shadow:0 20px 50px rgba(0,0,0,0.65); overflow:hidden; font-family:inherit; }
+  .logica-tr-head { background:linear-gradient(135deg,#0284c7,#7c3aed); color:#fff; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; font-weight:900; font-size:1rem; }
+  .logica-tr-close { background:rgba(255,255,255,0.2); border:none; color:#fff; width:28px; height:28px; border-radius:8px; cursor:pointer; font-weight:900; }
+  .logica-tr-body { padding:16px; display:flex; flex-direction:column; gap:12px; font-size:0.86rem; }
+  .logica-tr-box { background:#1b2438; border:1.5px solid rgba(0,229,255,0.3); border-radius:12px; padding:12px; }
+  .logica-tr-title { font-weight:900; color:#00e5ff; margin-bottom:4px; }
+  .logica-tr-desc { font-size:0.78rem; color:#cbd5e1; margin-bottom:8px; line-height:1.45; }
+  .logica-tr-btn { width:100%; padding:10px 12px; border:none; border-radius:10px; font-weight:900; cursor:pointer; font-size:0.88rem; color:#fff; background:#0284c7; }
+  .logica-tr-btn.import { background:#8b5cf6; margin-top:8px; }
+  .logica-tr-ta { width:100%; min-height:84px; padding:8px; border-radius:8px; border:1.5px solid #475569; font-size:0.76rem; font-family:monospace; color:#f8fafc; background:#0b0f19; resize:vertical; }
+  .logica-tr-msg { font-size:0.78rem; font-weight:800; min-height:1.2em; color:#4ade80; }
+  .logica-tr-msg.err { color:#f87171; }
+</style>
+<div id="logicaTransferModal" class="logica-tr-backdrop" onclick="if(event.target===this) closeLogicaTransferModal()">
+  <div class="logica-tr-card">
+    <div class="logica-tr-head">
+      <span>📲 セーブデータ引き継ぎ</span>
+      <button type="button" class="logica-tr-close" onclick="closeLogicaTransferModal()">✕</button>
+    </div>
+    <div class="logica-tr-body">
+      <div class="logica-tr-box">
+        <div class="logica-tr-title">1️⃣ 書き出し（クリップボードにコピー）</div>
+        <div class="logica-tr-desc">現在のプロフィール・作品データ・設定（localStorage）をJSON形式でコピーします。（※APIキーも含まれるため第三者に共有しないでください）</div>
+        <button type="button" class="logica-tr-btn" onclick="exportLogicaSaveData()">📋 セーブデータをコピー</button>
+      </div>
+      <div class="logica-tr-box">
+        <div class="logica-tr-title">2️⃣ 読み込み（貼り付けて復元）</div>
+        <div class="logica-tr-desc">コピーしたJSON文字列を下に貼り付けて「復元してリロード」を押してください。</div>
+        <textarea id="logicaTransferTextarea" class="logica-tr-ta" placeholder="ここにコピーしたセーブデータ（JSON）を貼り付け..."></textarea>
+        <button type="button" class="logica-tr-btn import" onclick="importLogicaSaveData()">📥 貼り付けたデータで復元（リロード）</button>
+      </div>
+      <button type="button" class="logica-tr-btn" style="background:#059669;" onclick="logicaForceReload()">🔄 アプリを最新に更新（再読み込み）</button>
+      <div id="logicaTransferMsg" class="logica-tr-msg"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var APP_ID = 'create_logica';
+  var ALLOWED_KEYS = [
+    'create_logica_creator_name',
+    'create_logica_creator_icon',
+    'create_logica_gemini_key',
+    'create_logica_gemini_model',
+    'create_logica_arcade_games',
+    'create_logica_liked_ids',
+    'create_logica_my_game_ids',
+    'create_logica_scout_dms',
+    'create_logica_reports',
+    'create_logica_dm_read'
+  ];
+  function setMsg(text, isErr) {
+    var el = document.getElementById('logicaTransferMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'logica-tr-msg' + (isErr ? ' err' : '');
+  }
+  window.openLogicaTransferModal = function() {
+    var m = document.getElementById('logicaTransferModal');
+    var ta = document.getElementById('logicaTransferTextarea');
+    if (ta) ta.value = '';
+    setMsg('', false);
+    if (m) m.classList.add('open');
+  };
+  window.closeLogicaTransferModal = function() {
+    var m = document.getElementById('logicaTransferModal');
+    if (m) m.classList.remove('open');
+  };
+  function copyTextFallback(text) {
+    var ta = document.getElementById('logicaTransferTextarea');
+    if (ta) { ta.value = text; ta.focus(); ta.select(); try { ta.setSelectionRange(0, text.length); } catch(_){} }
+    try {
+      if (document.execCommand('copy')) {
+        setMsg('✅ クリップボードにコピーしました！移行先で貼り付けてください。', false);
+        return;
+      }
+    } catch(_) {}
+    setMsg('📋 上の欄にデータを出力しました。全選択してコピーしてください。', false);
+  }
+  window.exportLogicaSaveData = function() {
+    try {
+      var data = {};
+      for (var i = 0; i < ALLOWED_KEYS.length; i++) {
+        var k = ALLOWED_KEYS[i];
+        var v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      }
+      var payload = JSON.stringify({ app: APP_ID, version: 1, exportedAt: new Date().toISOString(), data: data });
+      var ta = document.getElementById('logicaTransferTextarea');
+      if (ta) ta.value = payload;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(function() {
+          setMsg('✅ クリップボードにコピーしました！移行先で貼り付けてください。', false);
+        }).catch(function() { copyTextFallback(payload); });
+      } else {
+        copyTextFallback(payload);
+      }
+    } catch (e) {
+      setMsg('❌ 書き出しに失敗しました。', true);
+    }
+  };
+  window.importLogicaSaveData = function() {
+    var ta = document.getElementById('logicaTransferTextarea');
+    var raw = ta ? ta.value.trim() : '';
+    if (!raw) { setMsg('⚠️ セーブデータを貼り付けてください。', true); return; }
+    if (raw.length > 2000000) { setMsg('❌ データサイズが大きすぎます。', true); return; }
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
+      if (parsed.app !== APP_ID || !parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data)) {
+        if (parsed.app && parsed.app !== APP_ID) {
+          setMsg('❌ 別ゲーム（' + String(parsed.app) + '）のデータです。', true);
+          return;
+        }
+        throw new Error('unknown');
+      }
+      var restoredCount = 0;
+      for (var i = 0; i < ALLOWED_KEYS.length; i++) {
+        var k = ALLOWED_KEYS[i];
+        if (Object.prototype.hasOwnProperty.call(parsed.data, k) && typeof parsed.data[k] === 'string') {
+          localStorage.setItem(k, parsed.data[k]);
+          restoredCount++;
+        }
+      }
+      if (restoredCount === 0) {
+        setMsg('⚠️ 復元可能なデータが見つかりませんでした。', true);
+        return;
+      }
+      setMsg('🎉 復元しました！ページを再読み込みします...', false);
+      setTimeout(function() { location.reload(); }, 400);
+    } catch (e) {
+      setMsg('❌ 無効なデータ形式です。コピーしたJSONをそのまま貼り付けてください。', true);
+    }
+  };
+  window.logicaForceReload = function() {
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(r) { try { r.update(); } catch(_) {} });
+        }).catch(function(){});
+      }
+      if (window.caches && caches.keys) {
+        caches.keys().then(function(keys) {
+          keys.forEach(function(k) { try { caches.delete(k); } catch(_) {} });
+        }).catch(function(){});
+      }
+    } catch(_) {}
+    setTimeout(function() {
+      try {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          var u = new URL(window.location.href);
+          u.searchParams.set('_v', String(Date.now()));
+          window.location.replace(u.toString());
+          return;
+        }
+      } catch(_) {}
+      window.location.reload();
+    }, 120);
+  };
 })();
 </script>
 </body>
