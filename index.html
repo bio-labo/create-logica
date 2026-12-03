@@ -4,64 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>クリエイト・ロジカ | CREATE LOGICA</title>
-<link id="appFavicon" rel="icon" type="image/png" href="">
-<link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
-<link id="appleTouchIconPre" rel="apple-touch-icon-precomposed" href="">
+<link rel="icon" type="image/png" href="create-logica-icon-1024x1024.png">
+<link rel="apple-touch-icon" sizes="180x180" href="create-logica-icon-1024x1024.png">
+<link rel="apple-touch-icon-precomposed" href="create-logica-icon-1024x1024.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="クリエイト・ロジカ">
-<script>
-(function(){
-  try {
-    var c = document.createElement('canvas');
-    c.width = 180; c.height = 180;
-    var ctx = c.getContext('2d');
-    if (!ctx) return;
-    if (!ctx.roundRect) {
-      ctx.roundRect = function(x, y, w, h, r) {
-        r = Math.min(r || 0, w / 2, h / 2);
-        this.moveTo(x + r, y); this.lineTo(x + w - r, y);
-        this.quadraticCurveTo(x + w, y, x + w, y + r); this.lineTo(x + w, y + h - r);
-        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h); this.lineTo(x + r, y + h);
-        this.quadraticCurveTo(x, y + h, x, y + h - r); this.lineTo(x, y + r);
-        this.quadraticCurveTo(x, y, x + r, y);
-      };
-    }
-    ctx.scale(180 / 512, 180 / 512);
-    var W = 512, H = 512;
-    var bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0.0, '#0b0f19'); bg.addColorStop(0.5, '#1e1b4b'); bg.addColorStop(1.0, '#312e81');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    var glow = ctx.createRadialGradient(256, 256, 20, 256, 256, 230);
-    glow.addColorStop(0.0, 'rgba(0, 229, 255, 0.35)'); glow.addColorStop(0.6, 'rgba(139, 92, 246, 0.2)'); glow.addColorStop(1.0, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-    ctx.save();
-    ctx.translate(256, 256); ctx.rotate(-10 * Math.PI / 180);
-    var cardGrad = ctx.createLinearGradient(-130, -130, 130, 130);
-    cardGrad.addColorStop(0.0, '#00e5ff'); cardGrad.addColorStop(0.5, '#6366f1'); cardGrad.addColorStop(1.0, '#ec4899');
-    ctx.beginPath(); ctx.roundRect(-130, -130, 260, 260, 44);
-    ctx.fillStyle = cardGrad; ctx.fill();
-    ctx.beginPath(); ctx.roundRect(-108, -108, 216, 216, 32);
-    ctx.fillStyle = '#0f172a'; ctx.fill();
-    ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(-36, -34); ctx.lineTo(-74, 0); ctx.lineTo(-36, 34); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(36, -34); ctx.lineTo(74, 0); ctx.lineTo(36, 34); ctx.stroke();
-    ctx.strokeStyle = '#facc15';
-    ctx.beginPath(); ctx.moveTo(16, -46); ctx.lineTo(-16, 46); ctx.stroke();
-    ctx.restore();
-    function sp(x, y, r, col) {
-      ctx.save(); ctx.translate(x, y); ctx.fillStyle = col;
-      ctx.beginPath(); ctx.moveTo(0,-r); ctx.quadraticCurveTo(0,0,r,0); ctx.quadraticCurveTo(0,0,0,r);
-      ctx.quadraticCurveTo(0,0,-r,0); ctx.quadraticCurveTo(0,0,0,-r); ctx.closePath(); ctx.fill(); ctx.restore();
-    }
-    sp(110, 120, 22, '#00e5ff'); sp(405, 115, 24, '#facc15'); sp(395, 395, 20, '#ec4899');
-    var pngUrl = c.toDataURL('image/png');
-    document.getElementById('appleTouchIcon').href = pngUrl;
-    document.getElementById('appleTouchIconPre').href = pngUrl;
-    document.getElementById('appFavicon').href = pngUrl;
-  } catch (e) {}
-})();
-</script>
 <style>
   :root {
     --bg-dark: #0b0f19;
